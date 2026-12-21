@@ -5,9 +5,9 @@ import { useEffect, useRef } from "react";
 import { RING_FRAMES } from "@/lib/frames";
 
 /**
- * Luxury jewelry set panel: a static product poster that rotates on hover (desktop)
- * or when it scrolls into view (touch). Uses a pre-rendered frame sequence drawn on a canvas,
- * so the rotation plays forward on enter and smoothly back on leave.
+ * Luxury jewelry set panel: a static product poster that turns a full 360° on hover (desktop)
+ * or while it is in view (touch). Uses a pre-rendered turntable frame sequence drawn on a canvas;
+ * on leave it completes the turn and rests on the front view.
  */
 export function RingRotation() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -22,7 +22,6 @@ export function RingRotation() {
     const imgs: HTMLImageElement[] = [];
     let loaded = 0;
     let current = 0;
-    let target = 0;
     let raf = 0;
     cv.width = width;
     cv.height = height;
@@ -31,23 +30,25 @@ export function RingRotation() {
       const im = imgs[i];
       if (im?.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, width, height);
     };
-    // ~30 fps, so the 39 frames turn in about 1.3 s (forward on enter, back on leave)
+    // Full 360° turntable at ~24 fps (5 s per turn). While active it keeps spinning;
+    // on release it finishes the turn and settles on the front view (frame 0).
+    let spinning = false;
     let last = 0;
     const tick = (now: number) => {
-      if (current === target) {
+      if (!spinning && current === 0) {
         raf = 0;
         return;
       }
-      if (now - last >= 33) {
+      if (now - last >= 41) {
         last = now;
-        current += Math.sign(target - current);
+        current = (current + 1) % count;
         draw(current);
       }
       raf = requestAnimationFrame(tick);
     };
-    const go = (t: number) => {
+    const go = (on: boolean) => {
+      spinning = on;
       if (loaded < count) return;
-      target = t;
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
@@ -59,7 +60,10 @@ export function RingRotation() {
         im.onload = () => {
           loaded++;
           if (i === 0) draw(0);
-          if (loaded === count) holder.current?.classList.add("is-ready");
+          if (loaded === count) {
+            holder.current?.classList.add("is-ready");
+            if (spinning) go(true);
+          }
         };
         imgs[i] = im;
       }
@@ -67,12 +71,12 @@ export function RingRotation() {
 
     const panel = holder.current.closest("[data-panel]") as HTMLElement | null;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const enter = () => go(count - 1);
-    const leave = () => go(0);
+    const enter = () => go(true);
+    const leave = () => go(false);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting && !imgs.length) startLoading();
-        if (!fine) go(e.intersectionRatio > 0.6 ? count - 1 : 0);
+        if (!fine) go(e.intersectionRatio > 0.6);
       },
       { rootMargin: "400px 0px", threshold: [0, 0.6] },
     );
