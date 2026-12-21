@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CinemaMedia } from "./CinemaMedia";
 import { VIDEOS } from "@/lib/videos";
 import { mailto } from "@/lib/products";
-import { ArrowUpRight } from "./Icons";
+import { ArrowUpRight, BrandIcon } from "./Icons";
 
 function Roll({ children }: { children: string }) {
   return (
@@ -112,7 +112,9 @@ export function SiteFooter() {
             <ul className="footer__social">
               {SB_LINKS.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href} target="_blank" rel="noopener noreferrer"><Roll>{l.label}</Roll></a>
+                  <a className="social-btn" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`Sans Brothers on ${l.label} (opens in a new tab)`} title={l.label}>
+                    <BrandIcon name={l.label} />
+                  </a>
                 </li>
               ))}
             </ul>

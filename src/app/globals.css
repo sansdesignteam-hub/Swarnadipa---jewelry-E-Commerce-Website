@@ -2494,3 +2494,29 @@ h1, h2, h3 {
   .footer__social a { padding: 10px 0; }
 }
 @media (min-width: 1024px) { .footer__contact { width: calc(660 * var(--u)); gap: calc(48 * var(--u)); } .footer__cgroup:first-child { flex: 0 0 auto; } }
+
+/* Social: brand marks in thin round buttons (replaces the text links) */
+.footer__social { gap: calc(12 * var(--u)); }
+.footer__social a.social-btn {
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  color: var(--white);
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out), border-color 0.4s, transform 0.5s var(--ease-out);
+}
+.footer__social a.social-btn::before { display: none; }
+.footer__social a.social-btn svg { width: calc(18 * var(--u)); height: calc(18 * var(--u)); min-width: 17px; min-height: 17px; }
+.footer__social a.social-btn:hover,
+.footer__social a.social-btn:focus-visible {
+  background: var(--white);
+  color: var(--night);
+  border-color: var(--white);
+  transform: translateY(-2px);
+}
+@media (max-width: 1023px) { .footer__social { gap: 10px; } }
