@@ -1,0 +1,74 @@
+# Swarnadipa — build, video and QA report (2026-12-21)
+
+**Where to see it:** not deployed yet. The preview link will be `swarnadipa-sans-brothers.vercel.app` once the GitHub repo exists. Production only changes after a merge to `main`.
+**Source:** Figma `Rukq0pEivq01e49ecGapSU`, frame `79:965` (one 1440 px desktop frame).
+**Profile:** SB concept project (G1) assumed. The decision card is still open.
+
+## T4 — Stack decision
+| | |
+|---|---|
+| Stack | Next.js 16 (App Router, TS) + Tailwind v4 + hand-written CSS tokens, GSAP 3.15 (ScrollTrigger, SplitText) + Lenis |
+| Why | Heavy scroll storytelling, pinning and video. This is pre-decided for G1. |
+| Content editing | By a developer. Product data lives in `src/lib/products.ts`. No CMS. |
+| Hosting | Vercel, Sans Brothers team. The preview alias is `swarnadipa-sans-brothers.vercel.app`. |
+| Repo | Private `swarnadipa`. **Blocked:** GitHub refused creation from the session, so Sans needs to create it. |
+| Integrations | None. Newsletter, cart and account all open a pre-filled email (G1). |
+
+## B1 — Gap list (proposed solutions, built this way)
+| # | Gap | Built as |
+|---|---|---|
+| 1 | No mobile frames | Each section has its own mobile composition. Hero is 4:5 with the cards side by side. Lifestyle is a snap carousel with a peek. Gallery is a staggered 2/3-column grid. Seasonal cards sit under the image. The footer is stacked. |
+| 2 | Only "Rings" has products | Other tabs use products that appear elsewhere in the design. **Bracelet has none**, so it shows an empty state with new copy: "Bracelets are being crafted." |
+| 3 | Seasonal main product has no name or price | Labelled "Seasonal Collection" with no price. |
+| 4 | Fake phone "+62 778 9901 2345" | Replaced with hello@sansbrothers.com (F6). |
+| 5 | Social Media column and Terms link have no destinations | Removed (V7). The SB credit block carries the real social links. |
+| 6 | Quick-view modal in the brief vs G1's no-modal rule | Built as an inline product stage inside the grid: gallery, thumbs, Esc to close, Enquire mailto. The close button and thumbs are new UI. |
+| 7 | Hotspot dots in the design | Decorative pulsing glints. They aren't clickable because nothing is behind them. |
+| 8 | Leaf necklace photo is 683×1024 and squashed ~20% in Figma | Kept at its natural aspect, with the crop recomputed to hold the pendant. A Magnific upscale is still recommended. |
+| 9 | Wordmark outline vectors | Dropped. They don't render in the Figma export. |
+| 10 | Seasonal progress bar | Added from the brief. |
+
+## Cinematic video report (Magnific, Kling 2.5, 1080p, 24 fps)
+| ID | Clip | Result | Delivery |
+|---|---|---|---|
+| SW-V01 | Hero rings, 10 s | 1st take **rejected**: the rings separated and rearranged (identity change). 2nd take: locked camera with a light sweep, rings stable. Seamless loop (same first and last frame). | Desktop only. On phones the 16:9 clip can't match the 4:5 poster, and dropping it keeps the hero (LCP) fast. |
+| SW-V02 | Lifestyle model | **Not made.** Face and hands carry the highest AI risk, so this waits for your call. | Still image |
+| SW-V03 | Ring rotation | 5 s clip. The first 1.6 s run front view → clean three-quarter view, exported as 39 WebP frames (628 KB). | Canvas: plays forward on hover/focus and back on leave; scroll-triggered on touch |
+| SW-V04 | Earrings campaign, 5 s | Natural sway, hoops unchanged, loop. | Desktop + mobile. The poster is the clip's 9:16 crop, so the earrings stage is framed a bit tighter than Figma. |
+| SW-V05 | Seasonal main, 10 s | Full slow orbit of the cluster ring. The back view is reconstructed by the model and is consistent with the visible inner cutouts. **Flag for review.** | Desktop + mobile |
+| SW-V06 | Silver chic series, 5 s | Image first outpainted to 16:9 (the source was 1000²), then a light sweep. Stable. | Desktop + mobile |
+| SW-V07 | Glorious diamond ring, 5 s | Same approach. The source shows a loose emerald-cut stone, not a ring. Stable. | Desktop + mobile |
+| SW-V08 | Footer hand | **Not made**, same reason as V02. | Still image |
+
+Credits used: about 3,500 (7 clips at 325–650, 2 outpaints at 130). About 6,200 are left.
+Encoding: H.264 MP4 (≤4 Mbps, faststart) + VP9 WebM at ≤1600 px, mobile MP4 ≤1.8 Mbps, no audio. Videos load within 300 px of the viewport, pause off-screen, never download under reduced motion, and fade in over the poster, which is the clip's own first frame. The pause/play control appears wherever a clip loops.
+
+## T8 — Audit report
+Scope: one page. Widths 390, 768, 1024, 1280, 1440, 1920 (headless Chrome). Desktop and mobile Lighthouse were run locally.
+Passes run: 1 Visual, 2 Motion, 3 Interaction (keyboard, selector, tabs), 4 Consistency, 5 Mobile (emulated only).
+Summary: Critical 1 fixed · Major 6 fixed · Minor 2 open.
+
+| # | Sev | Section | Width | Rule | Finding | Status |
+|---|---|---|---|---|---|---|
+| 1 | Critical | Special Product tabs | all | M4/F1 | Category tabs stayed at opacity 0 after the reveal (a CSS opacity transition raced the GSAP `from`) | Fixed: explicit `fromTo` end values on every reveal |
+| 2 | Major | Hero | mobile | A5 | Intro clip/scale on the hero image delayed LCP | Fixed: phones get no clip or scale on the hero image |
+| 3 | Major | Seasonal | desktop | R2 | The pinned stage sat under the compact header | Fixed: pins below the 72u header |
+| 4 | Major | Seasonal | desktop | F4/V1 | Pause button overlapped the "Glorious diamond ring" card | Fixed: moved bottom-right |
+| 5 | Major | Seasonal | 390 | R5 | Selector cards covered the product on mobile | Fixed: cards sit under the image in a row |
+| 6 | Major | Promo title | all | A1 | White "BUY RINGS FREE EARINGS" on light skin was low contrast | Fixed: soft warm text shade, no box |
+| 7 | Major | Split headings | all | A3 | `aria-label` on `<p>`/`<span>` (prohibited) | Fixed: SplitText `aria: hidden` + screen-reader copy |
+| 8 | Minor | Cursor | desktop | F2 | "Play" label lingered after scrolling away | Fixed: re-checked on scroll |
+| 9 | Minor | Seasonal | desktop ≤900 px tall | R2 | Pinned stage (874u) + header is taller than a 900 px viewport, so the bottom 46 px sits below the fold while pinned | Open: accepted, design height kept |
+| 10 | Minor | Mobile perf | mobile | A5 | Lighthouse mobile LCP 2.2–3.0 s (simulated slow 4G, 4× CPU). Render delay comes from hydration. | Open: re-measure on Vercel |
+
+Lighthouse (local production build): **desktop 100 / 100 / 100 / 100** (LCP 0.6 s, CLS 0.003, TBT 40 ms). **Mobile: performance 87–90, accessibility 100, best practices 100, SEO 100** (CLS 0, TBT ~320 ms).
+
+Keyboard: an 89-stop Tab pass from page load, before any scroll. Every stop was visible and in view on focus. Panels and search close with Esc and return focus.
+Reduced motion: no Lenis, no pin, no reveals, videos never load, all content visible.
+
+## T6 — QA note
+- **Where to see it:** pending the repo. The same link will then be used for every update; production is unchanged until merge.
+- **Verified:** full-page renders at 6 widths with no horizontal overflow and no console errors. A Figma diff at 1440 was run per section (wordmark, hero, special, gallery, seasonal, footer). Motion was checked frame by frame: pin start, mid and release, selector switching, and video play/pause states. Also checked: reduced motion, keyboard, Lighthouse.
+- **Fixed:** see T8.
+- **Deviations:** the gap list above, the tighter earrings crop (V04 poster), and the hero clip being desktop only.
+- **Not verified / open:** real iOS Safari and Android Chrome (required before handoff), Vercel deployment, the G1 vs client decision, V02/V08 videos, the leaf necklace upscale, and the newsletter backend (it currently opens an email and never shows a fake success).
