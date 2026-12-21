@@ -31,7 +31,7 @@
 ## Cinematic video report (Magnific, Kling 2.5, 1080p, 24 fps)
 | ID | Clip | Result | Delivery |
 |---|---|---|---|
-| SW-V01 | Hero rings, 10 s → 20 s loop | v1 (light sweep only) was too still. v2, after Sans asked for a more engaging hero: slow push-in toward the halo diamond with light passing across the rings and starburst flares on the diamonds. Two takes made: the orbit take was **rejected** (the bands rearranged); the push-in take keeps the rings identical. Looped by playing forward then reversed. | Desktop only. On phones the 16:9 clip can't match the 4:5 poster, and dropping it keeps the hero (LCP) fast. |
+| SW-V01 | Hero rings, 10 s → 20 s loop | v1 (light sweep only) was too still. v2 push-in with starburst flares: Sans found the light too strong. Orbit take rejected (the bands rearranged); two subtle push-ins rejected as zoom-only. **Live: v3 slider take**, a low-angle lateral glide with rack focus and natural sparkle, looped by playing forward then reversed. | Desktop only. On phones the 16:9 clip can't match the 4:5 poster, and dropping it keeps the hero (LCP) fast. |
 | SW-V02 | Lifestyle model | **Not made.** Face and hands carry the highest AI risk, so this waits for your call. | Still image |
 | SW-V03 | Ring rotation | 5 s clip. The first 1.6 s run front view → clean three-quarter view, exported as 39 WebP frames (628 KB). | Canvas: plays forward on hover/focus and back on leave; scroll-triggered on touch |
 | SW-V04 | Earrings campaign, 5 s | Natural sway, hoops unchanged, loop. | Desktop + mobile. The poster is the clip's 9:16 crop, so the earrings stage is framed a bit tighter than Figma. |
@@ -67,16 +67,34 @@ Summary: Critical 1 fixed · Major 9 fixed · Minor 4 fixed, 2 open.
 | 15 | Minor | Special Product aside | ≤639 | R5 | Three aside links wrapped onto ragged lines | Fixed: one 3-column row |
 | 16 | Minor | Phone landscape | 844×390 | R6 | Hero, panels and footer image were taller than the screen | Fixed: wider landscape ratios |
 | 17 | Minor | Credit block | ≤1023 | A4 | Enquiry email tap target 21 px tall | Fixed: 45 px tap area. The inline "Sans Brothers" link inside a sentence is exempt |
+| 18 | Major | Hero float cards | desktop | V2/M5 | Scroll parallax pushed the cards ±60 px sideways onto the viewport edge ("mepet") | Fixed: vertical-only parallax; cards keep the Figma 48 px inset |
+| 19 | Major | Quick View cursor | desktop | F2 | Cursor disc rendered at 40% size (GSAP folded the CSS scale into its transform) and vanished on white photos | Fixed: scale on an inner disc; solid dark disc |
+| 20 | Major | Product cards | all | F2 | Active-card outline selector broke after the Viewing pill was removed | Fixed |
+| 21 | Major | Footer contact | ≤1023 | R2 | Contact block kept its desktop 620 px width and clipped "Contra" | Fixed: auto width on mobile |
 
-Lighthouse (local production build): **desktop 100 / 100 / 100 / 100** (LCP 0.6 s, CLS 0.003, TBT 40 ms). **Mobile: performance 86–90, accessibility 100, best practices 100, SEO 100** (CLS 0, TBT ~320 ms).
+### Audit 2 — overall visual and motion (after hero v3, cursor, worn images, ring 360, footer redesign)
+Scope: widths 390, 768, 1024, 1100, 1440, 1920 viewport walk (screens every 85% of the viewport, settle-state opacity check), 390 with reduced motion. Passes run: 1–5 (5 emulated only).
+Summary: Critical 0 · Major 1 fixed · Minor 1 fixed, 3 open.
 
-Keyboard: an 89-stop Tab pass from page load, before any scroll. Every stop was visible and in view on focus. Panels and search close with Esc and return focus.
+| # | Sev | Section | Width | Rule | Finding | Status |
+|---|---|---|---|---|---|---|
+| 22 | Major | Product stage (quick view) | all | A1 | White product name/price over light product shots measured 2.6:1 | Fixed: bottom scrim behind the label, now 4.7:1 at the top of the name, 8.7:1 at the price |
+| 23 | Minor | New Collection gallery | all | A2 | Four necklace detail crops were four extra Tab stops with the same name, all opening Leaf Necklace | Fixed: one Tab stop per product; the crops stay clickable by mouse and touch |
+| 24 | Minor | Bracelet tab | all | V2 | Empty state ("Bracelets are being crafted") centres in a 2-row block, so its text starts below the fold at 900 px tall | Open: keeps the grid height stable when switching tabs (M6) |
+| 25 | Minor | Copy | all | F4 | "EARINGS" / "Simplicity earings" spelling | Open: locked Figma copy; fix only if Sans approves |
+| 26 | Minor | Mobile perf | mobile | A5 | Lighthouse mobile performance 86 (LCP 3.1 s, TBT 340 ms simulated) | Open: same as #10 |
+
+Motion checks in audit 2: hero intro frames 150 ms → 2.2 s (no blank hero after 1 s, CLS 0.003); category switch masks out and in with a fixed grid height; quick view swap has no stacking and returns on Esc; fast scroll down and back leaves no half-revealed text; anchor load (#seasonal) lands in final state; ring panel turns 360° on hover and settles on frame 0; videos pause off-screen; reduced motion keeps all content. No console errors and zero horizontal overflow at every width.
+
+Lighthouse (local production build, re-run in audit 2): **desktop 100 / 100 / 100 / 100** (LCP 0.6 s, CLS 0.003, TBT 50 ms). **Mobile: performance 86–90, accessibility 100, best practices 100, SEO 100** (CLS 0, TBT ~320 ms).
+
+Keyboard: an 88-stop Tab pass (after #23) from page load, before any scroll. Every stop was visible and in view on focus. Panels and search close with Esc and return focus.
 Touch pass (390, 768, 844×390): mobile menu opens, fits the screen, locks page scroll, closes on Esc and on link tap, and lands on the section; search returns results with a 16 px input; category tabs scroll sideways and the active tab stays in view; product stage opens inline with focus on Close and closes on tap; Seasonal selector switches the playing clip; lifestyle carousel snaps; newsletter field is type=email, autocomplete=email, 16 px. No horizontal overflow at any of the 13 widths.
 Reduced motion: no Lenis, no pin, no reveals, videos never load, all content visible.
 
 ## T6 — QA note
-- **Where to see it:** pending the repo. The same link will then be used for every update; production is unchanged until merge.
+- **Where to see it:** https://swarnadipa-sans-brothers.vercel.app (branch `preview`; Vercel Authentication must be turned off by Sans before it opens publicly). The same link is used for every update; production is unchanged until merge.
 - **Verified:** full-page renders at 13 widths incl. tablet and phone landscape, a touch-function pass, with no horizontal overflow and no console errors. A Figma diff at 1440 was run per section (wordmark, hero, special, gallery, seasonal, footer). Motion was checked frame by frame: pin start, mid and release, selector switching, and video play/pause states. Also checked: reduced motion, keyboard, Lighthouse.
 - **Fixed:** see T8.
 - **Deviations:** the gap list above, the tighter earrings crop (V04 poster), and the hero clip being desktop only.
-- **Not verified / open:** real iOS Safari and Android Chrome (required before handoff), Vercel deployment, the G1 vs client decision, V02/V08 videos, the leaf necklace upscale, and the newsletter backend (it currently opens an email and never shows a fake success).
+- **Not verified / open:** real iOS Safari and Android Chrome (required before handoff), public access to the preview link, the G1 vs client decision, V02/V08 videos, the leaf necklace upscale, and the newsletter backend (it currently opens an email and never shows a fake success).

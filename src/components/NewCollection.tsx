@@ -60,7 +60,10 @@ export function NewCollection() {
             data-speed={t.speed}
             data-gtile
             data-cursor="View Product"
-            aria-label={t.label ? `${t.label.name}, ${t.label.price}. View product` : "Leaf Necklace detail. View product"}
+            aria-label={t.label ? `${t.label.name}, ${t.label.price}. View product` : undefined}
+            // detail crops repeat tile A's product: one keyboard stop per product (A2)
+            tabIndex={t.label ? undefined : -1}
+            aria-hidden={t.label ? undefined : true}
             onClick={(e) => openProduct(t.product!, { scroll: true, returnFocus: e.currentTarget })}
           >
             <span className="gtile__inner" data-gtile-inner>

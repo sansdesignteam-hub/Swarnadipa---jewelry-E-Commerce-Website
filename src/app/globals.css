@@ -1187,6 +1187,16 @@ a {
   position: absolute;
   inset: 0;
 }
+/* scrim behind the name/price so white type holds 4.5:1 on light product shots (A1) */
+.stage-detail::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 50%;
+  background: linear-gradient(to top, rgb(17 17 17 / 0.7), rgb(17 17 17 / 0.5) 40%, rgb(17 17 17 / 0));
+  pointer-events: none;
+  z-index: 2;
+}
 .stage-campaign .cinema {
   position: absolute;
   inset: 0;
