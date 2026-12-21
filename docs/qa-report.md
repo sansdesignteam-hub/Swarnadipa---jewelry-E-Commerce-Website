@@ -44,9 +44,9 @@ Credits used: about 3,500 (7 clips at 325–650, 2 outpaints at 130). About 6,20
 Encoding: H.264 MP4 (≤4 Mbps, faststart) + VP9 WebM at ≤1600 px, mobile MP4 ≤1.8 Mbps, no audio. Videos load within 300 px of the viewport, pause off-screen, never download under reduced motion, and fade in over the poster, which is the clip's own first frame. The pause/play control appears wherever a clip loops.
 
 ## T8 — Audit report
-Scope: one page. Widths 390, 768, 1024, 1280, 1440, 1920 (headless Chrome). Desktop and mobile Lighthouse were run locally.
+Scope: one page. Widths 320, 375, 390, 430, 600, 768, 844×390 landscape, 900, 1000, 1024, 1280, 1440, 1920 (headless Chrome; phone/tablet runs use touch emulation at DPR 2). Desktop and mobile Lighthouse were run locally.
 Passes run: 1 Visual, 2 Motion, 3 Interaction (keyboard, selector, tabs), 4 Consistency, 5 Mobile (emulated only).
-Summary: Critical 1 fixed · Major 6 fixed · Minor 2 open.
+Summary: Critical 1 fixed · Major 9 fixed · Minor 4 fixed, 2 open.
 
 | # | Sev | Section | Width | Rule | Finding | Status |
 |---|---|---|---|---|---|---|
@@ -60,15 +60,23 @@ Summary: Critical 1 fixed · Major 6 fixed · Minor 2 open.
 | 8 | Minor | Cursor | desktop | F2 | "Play" label lingered after scrolling away | Fixed: re-checked on scroll |
 | 9 | Minor | Seasonal | desktop ≤900 px tall | R2 | Pinned stage (874u) + header is taller than a 900 px viewport, so the bottom 46 px sits below the fold while pinned | Open: accepted, design height kept |
 | 10 | Minor | Mobile perf | mobile | A5 | Lighthouse mobile LCP 2.2–3.0 s (simulated slow 4G, 4× CPU). Render delay comes from hydration. | Open: re-measure on Vercel |
+| 11 | Major | Mobile menu | all touch | F1 | Menu links and category buttons stopped a full screen short (the scroll offset was measured from the open, full-height menu) and could be dropped while scrolling was still locked | Fixed: offset from the header bar, scroll unlocked before scrolling. Lands 64 px under the bar at 390, 768 and 844×390 |
+| 12 | Major | Whole page | 640–1023 | R1/R5 | Tablets got the stretched phone layout (one giant hero, single-column carousel, 2×2 product grid) | Fixed: tablet tier. 3:2 hero with cards below, 2-column lifestyle, 4-up product row over a 16:10 stage, 16:9 footer |
+| 13 | Major | Footer | ≤1023 | V6 | Hard edge where the footer photo met the subscribe block | Fixed: photo fades into the night background, subscribe block overlaps the fade |
+| 14 | Minor | Gallery | 375 | R2 | "€ 300" labels clipped at the tile edge | Fixed: labels anchored to the tile bottom on mobile |
+| 15 | Minor | Special Product aside | ≤639 | R5 | Three aside links wrapped onto ragged lines | Fixed: one 3-column row |
+| 16 | Minor | Phone landscape | 844×390 | R6 | Hero, panels and footer image were taller than the screen | Fixed: wider landscape ratios |
+| 17 | Minor | Credit block | ≤1023 | A4 | Enquiry email tap target 21 px tall | Fixed: 45 px tap area. The inline "Sans Brothers" link inside a sentence is exempt |
 
-Lighthouse (local production build): **desktop 100 / 100 / 100 / 100** (LCP 0.6 s, CLS 0.003, TBT 40 ms). **Mobile: performance 87–90, accessibility 100, best practices 100, SEO 100** (CLS 0, TBT ~320 ms).
+Lighthouse (local production build): **desktop 100 / 100 / 100 / 100** (LCP 0.6 s, CLS 0.003, TBT 40 ms). **Mobile: performance 86–90, accessibility 100, best practices 100, SEO 100** (CLS 0, TBT ~320 ms).
 
 Keyboard: an 89-stop Tab pass from page load, before any scroll. Every stop was visible and in view on focus. Panels and search close with Esc and return focus.
+Touch pass (390, 768, 844×390): mobile menu opens, fits the screen, locks page scroll, closes on Esc and on link tap, and lands on the section; search returns results with a 16 px input; category tabs scroll sideways and the active tab stays in view; product stage opens inline with focus on Close and closes on tap; Seasonal selector switches the playing clip; lifestyle carousel snaps; newsletter field is type=email, autocomplete=email, 16 px. No horizontal overflow at any of the 13 widths.
 Reduced motion: no Lenis, no pin, no reveals, videos never load, all content visible.
 
 ## T6 — QA note
 - **Where to see it:** pending the repo. The same link will then be used for every update; production is unchanged until merge.
-- **Verified:** full-page renders at 6 widths with no horizontal overflow and no console errors. A Figma diff at 1440 was run per section (wordmark, hero, special, gallery, seasonal, footer). Motion was checked frame by frame: pin start, mid and release, selector switching, and video play/pause states. Also checked: reduced motion, keyboard, Lighthouse.
+- **Verified:** full-page renders at 13 widths incl. tablet and phone landscape, a touch-function pass, with no horizontal overflow and no console errors. A Figma diff at 1440 was run per section (wordmark, hero, special, gallery, seasonal, footer). Motion was checked frame by frame: pin start, mid and release, selector switching, and video play/pause states. Also checked: reduced motion, keyboard, Lighthouse.
 - **Fixed:** see T8.
 - **Deviations:** the gap list above, the tighter earrings crop (V04 poster), and the hero clip being desktop only.
 - **Not verified / open:** real iOS Safari and Android Chrome (required before handoff), Vercel deployment, the G1 vs client decision, V02/V08 videos, the leaf necklace upscale, and the newsletter backend (it currently opens an email and never shows a fake success).

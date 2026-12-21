@@ -1530,7 +1530,6 @@ a {
 }
 .gtile__label {
   position: absolute;
-  left: calc(40 * var(--u) / 371 * 100% / var(--u) * 1px);
   left: 10.8%;
   top: 78.4%;
   width: 78.7%;
@@ -2294,3 +2293,144 @@ html.motion-paused .glint::before {
     grid-template-columns: 0.92fr 1.08fr;
   }
 }
+
+/* ───────────────────────── Responsive refinements ───────────────────────── */
+h1, h2, h3 {
+  text-wrap: balance; /* V3: no orphaned last word in headings */
+}
+
+/* Phones */
+@media (max-width: 639px) {
+  .special__aside {
+    gap: 16px;
+  }
+  .special__links {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .aside-link {
+    font-size: 14px;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+  .aside-link__icon {
+    width: 16px;
+    height: 16px;
+  }
+  .scard__img {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+  }
+  .scard__name {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* gallery labels sit on the tile's bottom edge so the min font sizes never push them out */
+  .gtile__label,
+  .gtile--c .gtile__label {
+    top: auto;
+    bottom: 8%;
+  }
+}
+
+/* Phones + tablets: footer subscribe flows out of the photo instead of sitting in an inset box */
+@media (max-width: 1023px) {
+  .footer__media::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 45%;
+    z-index: 1;
+    background: linear-gradient(to bottom, rgb(5 5 5 / 0), var(--night));
+    pointer-events: none;
+  }
+  .footer__subscribe {
+    margin: -72px 0 0;
+    padding: 0 20px 8px;
+    background: none;
+    z-index: 2;
+  }
+  .newsletter,
+  .newsletter__field,
+  .newsletter:focus-within .newsletter__field {
+    width: 100%;
+    max-width: 420px;
+  }
+}
+
+/* Tablets and large phones in landscape: their own composition, not a stretched phone layout */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero {
+    aspect-ratio: 3 / 2;
+    margin-bottom: 176px;
+  }
+  .float-card {
+    width: min(28%, 210px);
+    bottom: -150px;
+  }
+  .float-card--left {
+    left: var(--gutter);
+  }
+  .float-card--right {
+    right: var(--gutter);
+  }
+  .lifestyle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    overflow: visible;
+    padding: 0 var(--gutter);
+  }
+  .panel {
+    aspect-ratio: 4 / 5;
+  }
+  /* products: one row of cards, the campaign stage wide underneath */
+  .special__cards {
+    aspect-ratio: auto;
+    grid-template-rows: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+  }
+  .special__cards .pcard {
+    grid-row: auto !important;
+    aspect-ratio: 3 / 4;
+  }
+  .special__stage {
+    aspect-ratio: 16 / 10;
+  }
+  .stage-campaign__title {
+    font-size: clamp(26px, 4.4vw, 40px);
+  }
+  .stage-campaign__name {
+    font-size: 18px;
+  }
+  .seasonal__stage {
+    --sh: min(62vw, 88svh);
+  }
+  .footer__media {
+    aspect-ratio: 16 / 9;
+  }
+  .footer__subscribe {
+    margin-top: -120px;
+  }
+}
+
+/* Phones in landscape: keep each key visual within one screen height */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+  .hero {
+    aspect-ratio: 2 / 1;
+  }
+  .panel {
+    aspect-ratio: 4 / 3;
+  }
+  .footer__media {
+    aspect-ratio: 21 / 9;
+  }
+}
+@media (max-width: 1023px) { .credit__enq a { display:inline-block; padding-block:12px; margin-block:-12px; } }
