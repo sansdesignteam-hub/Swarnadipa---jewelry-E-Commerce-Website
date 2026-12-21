@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Swarnadipa — Luxury in Motion
 
-## Getting Started
+A concept jewelry e-commerce landing page by Sans Brothers, built from the Swarnadipa Figma design (frame `79:965`, 1440 px).
 
-First, run the development server:
+**Preview:** https://swarnadipa-sans-brothers.vercel.app (preview branch; production only changes after merge to `main`).
 
+## Stack
+- Next.js (App Router, TypeScript), Tailwind v4 + hand-written CSS tokens (`src/app/globals.css`)
+- GSAP (ScrollTrigger, SplitText) + Lenis smooth scroll, one motion layer in `src/components/Motion.tsx`
+- Fonts: Marcellus + Open Sans via `next/font/google`
+
+## Run
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
+Add `?static` to the URL to turn every animation off (used for screenshot diffs against Figma).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
+| What | Where |
+|---|---|
+| Product data (names, prices from the design only) | `src/lib/products.ts` |
+| Contact email + mailto subjects (`Swarnadipa – <button>`) | `src/lib/products.ts` (`CONTACT_EMAIL`, `mailto`) |
+| Cinematic videos (fill in when files exist) | `src/lib/videos.ts`, files in `public/videos/{desktop,mobile}` |
+| Ring rotation frame sequence | `src/lib/frames.ts` |
+| Images | `public/images/{campaigns,products,posters}` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Integrations not configured
+- **Newsletter:** no backend. The form opens an email to `hello@sansbrothers.com`; it never shows a fake "subscribed" message. Connect a provider (e.g. a form endpoint) in `src/components/SiteFooter.tsx` to make it real.
+- **Cart / account / checkout:** none (concept project). Bag and account icons open an enquiry email.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+Vercel project in the Sans Brothers team. Every push to the preview branch redeploys; the stable alias `swarnadipa-sans-brothers.vercel.app` is re-pointed to each new preview deployment.
