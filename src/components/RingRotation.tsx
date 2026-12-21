@@ -31,12 +31,19 @@ export function RingRotation() {
       const im = imgs[i];
       if (im?.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, width, height);
     };
-    const tick = () => {
-      if (current !== target) {
+    // ~30 fps, so the 39 frames turn in about 1.3 s (forward on enter, back on leave)
+    let last = 0;
+    const tick = (now: number) => {
+      if (current === target) {
+        raf = 0;
+        return;
+      }
+      if (now - last >= 33) {
+        last = now;
         current += Math.sign(target - current);
         draw(current);
-        raf = requestAnimationFrame(tick);
-      } else raf = 0;
+      }
+      raf = requestAnimationFrame(tick);
     };
     const go = (t: number) => {
       if (loaded < count) return;

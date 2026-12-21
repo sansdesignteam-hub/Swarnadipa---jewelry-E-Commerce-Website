@@ -690,10 +690,14 @@ a {
 .motion-toggle--dark {
   color: var(--white);
 }
-.hero__toggle,
-.seasonal__toggle {
+.hero__toggle {
   left: calc(1243 * var(--u));
   top: calc(606 * var(--u));
+}
+.seasonal__toggle {
+  right: var(--gutter);
+  bottom: calc(24 * var(--u));
+  z-index: 3;
 }
 
 .lifestyle {

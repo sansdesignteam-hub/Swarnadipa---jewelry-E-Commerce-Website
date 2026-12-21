@@ -26,10 +26,22 @@ export function Cursor() {
       } else node.classList.remove("is-on");
     };
     const leave = () => node.classList.remove("is-on");
+    // While scrolling, the element under a still pointer changes: re-check it so the label never lingers
+    let px = -1, py = -1;
+    const track = (e: PointerEvent) => { px = e.clientX; py = e.clientY; };
+    const rescan = () => {
+      if (px < 0) return;
+      const t = document.elementFromPoint(px, py)?.closest("[data-cursor]") as HTMLElement | null;
+      if (t) { setLabel(t.dataset.cursor || ""); node.classList.add("is-on"); } else node.classList.remove("is-on");
+    };
+    window.addEventListener("pointermove", track, { passive: true });
+    window.addEventListener("scroll", rescan, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("scroll", rescan);
       document.documentElement.removeEventListener("pointerleave", leave);
     };
   }, []);

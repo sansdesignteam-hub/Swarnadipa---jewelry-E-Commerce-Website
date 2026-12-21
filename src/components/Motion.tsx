@@ -173,11 +173,11 @@ export function Motion() {
           }
         });
         document.querySelectorAll<HTMLElement>("[data-reveal=fade]").forEach((el) => {
-          reg(el, gsap.from(el, { opacity: 0, y: 16, duration: T.base, ease: E.out, delay: 0.45, scrollTrigger: st(el, "top 92%") }));
+          reg(el, gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: T.base, ease: E.out, delay: 0.45, scrollTrigger: st(el, "top 92%") }));
         });
         document.querySelectorAll<HTMLElement>("[data-reveal-stagger]").forEach((el) => {
           const kids = Array.from(el.children).flatMap((c) => (c.tagName === "UL" ? Array.from(c.children) : [c]));
-          reg(el, gsap.from(kids, { opacity: 0, y: 14, duration: T.base, stagger: T.stagger, ease: E.out, delay: 0.2, scrollTrigger: st(el, "top 90%") }));
+          reg(el, gsap.fromTo(kids, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: T.base, stagger: T.stagger, ease: E.out, delay: 0.2, scrollTrigger: st(el, "top 90%") }));
         });
 
         // ── 04 product cards enter with staggered masks
@@ -219,7 +219,7 @@ export function Motion() {
         const values = gsap.utils.toArray<HTMLElement>("[data-value]");
         values.forEach((v, i) => {
           const kids = v.querySelectorAll("p, a");
-          reg(v, gsap.from(kids, { opacity: 0, y: 12, duration: T.base, stagger: 0.12, delay: 0.25 + i * 0.12, ease: E.out, scrollTrigger: st(v, "top 88%") }));
+          reg(v, gsap.fromTo(kids, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: T.base, stagger: 0.12, delay: 0.25 + i * 0.12, ease: E.out, scrollTrigger: st(v, "top 88%") }));
         });
 
         // ── 08 seasonal: stage opens from the centre, then a short pinned push-in on the jewelry
@@ -231,12 +231,12 @@ export function Motion() {
             { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: stage, start: "top 95%", end: desktop ? "top 25%" : "top 45%", scrub: 0.6 } },
           );
           const cards = stage.querySelectorAll("[data-seasonal-cards] li");
-          reg(stage, gsap.from(cards, { x: 40, opacity: 0, duration: 1, stagger: 0.12, ease: E.soft, scrollTrigger: st(stage, "top 55%") }));
+          reg(stage, gsap.fromTo(cards, { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 1, stagger: 0.12, ease: E.soft, scrollTrigger: st(stage, "top 55%") }));
           if (desktop) {
             const zoom = stage.querySelectorAll("[data-seasonal-zoom]");
             gsap
               .timeline({
-                scrollTrigger: { trigger: "[data-seasonal-pin]", start: "top top", end: "+=70%", pin: true, scrub: 0.8, anticipatePin: 1 },
+                scrollTrigger: { trigger: "[data-seasonal-pin]", start: () => `top ${Math.round((72 * Math.min(innerWidth, 1920)) / 1440)}px` /* below the compact header */, end: "+=70%", pin: true, scrub: 0.8, anticipatePin: 1 },
               })
               .fromTo(zoom, { scale: 1 }, { scale: 1.16, transformOrigin: "42% 30%", ease: "sine.inOut" })
               .to(zoom, { scale: 1, ease: "sine.inOut" }, ">-0.05");

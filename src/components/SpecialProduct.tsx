@@ -280,7 +280,7 @@ export function SpecialProduct() {
           ) : (
             <div className="stage-campaign" data-cursor="Explore">
               <CinemaMedia
-                src="/images/campaigns/simplicity-earrings.jpg"
+                src={VIDEOS.earrings ? "/images/campaigns/simplicity-earrings-tall.jpg" : "/images/campaigns/simplicity-earrings.jpg"}
                 alt="Close-up of rose gold hoop earrings on an ear"
                 sizes="(min-width:1024px) 50vw, 100vw"
                 video={VIDEOS.earrings}
