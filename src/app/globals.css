@@ -1151,21 +1151,6 @@ a {
   width: calc(20 * var(--u));
   height: calc(20 * var(--u));
 }
-.pcard__view {
-  position: absolute;
-  left: 50%;
-  top: calc(20 * var(--u));
-  translate: -50% 0;
-  padding: 6px 12px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  background: rgb(255 255 255 / 0.85);
-  color: var(--black);
-  opacity: 0;
-  transform: translateY(-8px);
-  transition: opacity 0.4s, transform 0.5s var(--ease-out);
-  pointer-events: none;
-}
 @media (hover: hover) {
   .pcard__btn:hover .pcard__img {
     transform: scale(1.06);
@@ -1188,11 +1173,7 @@ a {
   outline-offset: -4px;
 }
 .pcard__btn:focus-visible .pcard__view,
-.pcard__btn.is-active .pcard__view {
-  opacity: 1;
-  transform: none;
-}
-.pcard__btn.is-active {
+.pcard__btn.is-active .pcard__btn.is-active {
   box-shadow: inset 0 0 0 1px var(--black);
 }
 

@@ -52,7 +52,6 @@ function ProductCard({ p, index, active }: { p: Product; index: number; active: 
             <Chevrons size={20} />
           </span>
         </span>
-        <span className="pcard__view" aria-hidden="true">{active ? "Viewing" : "Quick View"}</span>
       </button>
     </li>
   );
