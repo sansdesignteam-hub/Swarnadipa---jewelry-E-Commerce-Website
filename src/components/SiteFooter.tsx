@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { CinemaMedia } from "./CinemaMedia";
 import { VIDEOS } from "@/lib/videos";
-import { CONTACT_EMAIL, mailto } from "@/lib/products";
-import { scrollToId } from "@/lib/scroll";
+import { mailto } from "@/lib/products";
 import { ArrowUpRight } from "./Icons";
 
 function Roll({ children }: { children: string }) {
@@ -86,24 +85,14 @@ export function SiteFooter() {
           />
         </div>
 
-        <nav className="footer__links" aria-label="Footer" data-footer-links>
-          <div className="footer__col">
-            <a className="footer__head" href="#top" onClick={(e) => { e.preventDefault(); scrollToId("top"); }}><Roll>Home</Roll></a>
-            <ul>
-              <li><a href="#products" onClick={(e) => { e.preventDefault(); scrollToId("products"); }}><Roll>Product</Roll></a></li>
-              <li><a href="#seasonal" onClick={(e) => { e.preventDefault(); scrollToId("seasonal"); }}><Roll>Shop</Roll></a></li>
-              <li><a href={mailto("Custom design")}><Roll>Custom design</Roll></a></li>
-            </ul>
-          </div>
-          <div className="footer__col" id="care">
-            <p className="footer__head">Customer Care</p>
-            <ul>
-              <li><a href={mailto("Custom")}><Roll>Custom</Roll></a></li>
-              <li><a href={mailto("Resize")}><Roll>Resize</Roll></a></li>
-              <li><a href={mailto("Return")}><Roll>Return</Roll></a></li>
-            </ul>
-          </div>
-        </nav>
+        <div className="footer__credit" data-footer-links>
+          <p className="footer__ccopy">©SWARNADIPA x SANS BROTHERS</p>
+          <p className="footer__cabout">
+            A concept project by{" "}
+            <a href="https://www.sansbrothers.com/" target="_blank" rel="noopener noreferrer"><strong>Sans Brothers</strong></a>.{" "}
+            Swarnadipa is a concept project and is not for sale. Product images are AI-generated or edited.
+          </p>
+        </div>
 
         <div className="footer__subscribe">
           <h2 className="footer__title" data-split="chars">Subscribe Us</h2>
@@ -113,32 +102,21 @@ export function SiteFooter() {
           <Newsletter />
         </div>
 
-        <div className="footer__contact">
-          <p className="footer__clabel">Customer Care</p>
-          <a className="footer__cvalue" href={`mailto:${CONTACT_EMAIL}`}><Roll>{CONTACT_EMAIL}</Roll></a>
-        </div>
-      </div>
-
-      <div className="credit">
-        <p className="credit__copy">©SWARNADIPA x SANS BROTHERS</p>
-        <p className="credit__about">
-          A concept project by{" "}
-          <a href="https://www.sansbrothers.com/" target="_blank" rel="noopener noreferrer"><strong>Sans Brothers</strong></a>.{" "}
-          Swarnadipa is a concept project and is not for sale. Product images are AI-generated or edited.
-        </p>
-        <p className="credit__enq">
-          <span>Business enquiry</span>
-          <a href="mailto:hello@sansbrothers.com">hello@sansbrothers.com</a>
-        </p>
-        <div className="credit__follow">
-          <span>Follow Sans Brothers</span>
-          <ul>
-            {SB_LINKS.map((l) => (
-              <li key={l.label}>
-                <a href={l.href} target="_blank" rel="noopener noreferrer"><Roll>{l.label}</Roll></a>
-              </li>
-            ))}
-          </ul>
+        <div className="footer__contact" id="care">
+          <div className="footer__cgroup">
+            <p className="footer__clabel">Business enquiry</p>
+            <a className="footer__cvalue" href="mailto:hello@sansbrothers.com"><Roll>hello@sansbrothers.com</Roll></a>
+          </div>
+          <div className="footer__cgroup">
+            <p className="footer__clabel">Follow Sans Brothers</p>
+            <ul className="footer__social">
+              {SB_LINKS.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href} target="_blank" rel="noopener noreferrer"><Roll>{l.label}</Roll></a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </footer>

@@ -2420,3 +2420,77 @@ h1, h2, h3 {
 }
 @media (max-width: 1023px) { .credit__enq a { display:inline-block; padding-block:12px; margin-block:-12px; } }
 
+
+/* ───── Footer: SB credit replaces the Home / Customer Care link columns (Sans, 2026-12-21) ───── */
+.footer__credit {
+  position: absolute;
+  left: calc(36 * var(--u));
+  top: calc(84 * var(--u));
+  width: calc(560 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  z-index: 2;
+}
+.footer__ccopy {
+  font-weight: 600;
+  font-size: calc(24 * var(--u));
+  line-height: 1.36;
+  letter-spacing: -0.02em;
+}
+.footer__cabout {
+  font-size: calc(20 * var(--u));
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  color: var(--mist);
+  max-width: calc(500 * var(--u));
+}
+.footer__cabout strong { color: var(--white); font-weight: 600; }
+.footer__cabout a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  transition: text-decoration-color 0.3s;
+}
+.footer__cabout a:hover { text-decoration-color: currentColor; }
+.footer__contact {
+  flex-direction: row;
+  width: calc(620 * var(--u));
+  gap: calc(28 * var(--u));
+}
+.footer__cgroup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+}
+.footer__social {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(4 * var(--u)) calc(16 * var(--u));
+  font-size: calc(20 * var(--u));
+  letter-spacing: -0.03em;
+}
+.footer__social a { position: relative; display: inline-block; }
+.footer__social a::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease-out);
+}
+.footer__social a:hover::before, .footer__social a:focus-visible::before { transform: scaleX(1); transform-origin: left; }
+@media (max-width: 1023px) {
+  .footer__credit { position: relative; left: 0; top: 0; order: 2; width: auto; padding: 40px 20px 0; gap: 10px; }
+  .footer__ccopy { font-size: 17px; }
+  .footer__cabout { font-size: 15px; max-width: none; }
+  .footer__contact { flex-direction: column; gap: 24px; width: auto; }
+  .footer__cgroup { gap: 6px; }
+  .footer__social { font-size: 16px; gap: 0 18px; }
+  .footer__social a { padding: 10px 0; }
+}
+@media (min-width: 1024px) { .footer__contact { width: calc(660 * var(--u)); gap: calc(48 * var(--u)); } .footer__cgroup:first-child { flex: 0 0 auto; } }
