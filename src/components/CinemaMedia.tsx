@@ -36,7 +36,8 @@ export function CinemaMedia({ src, alt, sizes, video, eager, className, imgClass
     const el = wrap.current;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) setLoad(true);
+        // reduced motion: never download the clips, the poster stays
+        if (e.isIntersecting && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setLoad(true);
         const v = vid.current;
         if (!v) return;
         const paused = document.documentElement.classList.contains("motion-paused");
@@ -66,7 +67,7 @@ export function CinemaMedia({ src, alt, sizes, video, eager, className, imgClass
     if (!active) v.pause();
   }, [active]);
 
-  const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+  const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
 
   return (
     <div ref={wrap} className={`cinema ${className ?? ""}`} style={style}>
@@ -81,7 +82,7 @@ export function CinemaMedia({ src, alt, sizes, video, eager, className, imgClass
         preload={eager}
         quality={85}
       />
-      {video && load && (
+      {video && load && !(isMobile && !video.mobileMp4) && (
         <video
           ref={vid}
           className={`cinema__video ${imgClassName ?? ""}${ready ? " is-ready" : ""}`}

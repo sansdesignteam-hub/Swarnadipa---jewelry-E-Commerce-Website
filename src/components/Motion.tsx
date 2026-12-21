@@ -62,7 +62,7 @@ export function Motion() {
         const wm = document.querySelector("[data-wordmark] .wordmark__name");
         const opening = gsap.timeline({ defaults: { ease: E.strong } });
         if (wm) {
-          const s = SplitText.create(wm, { type: "chars", mask: "chars" });
+          const s = SplitText.create(wm, { type: "chars", mask: "chars", aria: "hidden" });
           splits.push(s);
           opening.from(s.chars, { yPercent: 110, duration: T.slow, stagger: 0.045 }, 0.1);
         }
@@ -73,13 +73,14 @@ export function Motion() {
         // ── 02 Hero: curtain expands from the centre, copy and cards settle in
         const heroMedia = document.querySelector("[data-hero-media]");
         if (heroMedia) {
+          // A5: on phones the hero image (the LCP) is never clipped, so the intro can't delay it
+          if (desktop) opening.from(heroMedia, { clipPath: "inset(0% 38% 0% 38%)", duration: 1.5, ease: "expo.inOut", clearProps: "clipPath" }, 0.15);
+          if (desktop) opening.from(heroMedia.querySelectorAll("img, video"), { scale: 1.18, duration: 2.2, ease: E.out, clearProps: "scale" }, 0.15);
           opening
-            .from(heroMedia, { clipPath: desktop ? "inset(0% 38% 0% 38%)" : "inset(8% 8% 8% 8%)", duration: 1.5, ease: "expo.inOut", clearProps: "clipPath" }, 0.15)
-            .from(heroMedia.querySelectorAll("img, video"), { scale: 1.18, duration: 2.2, ease: E.out, clearProps: "scale" }, 0.15)
             .from("[data-hero-kicker]", { opacity: 0, y: 12, duration: 0.9, ease: E.out }, 0.95);
           const title = document.querySelector(".hero__title");
           if (title) {
-            const s = SplitText.create(title, { type: "chars", mask: "chars" });
+            const s = SplitText.create(title, { type: "chars", mask: "chars", aria: "hidden" });
             splits.push(s);
             opening.from(s.chars, { yPercent: 105, duration: 1, stagger: 0.04 }, 1.1);
           }
@@ -145,11 +146,11 @@ export function Motion() {
           if (el.closest("[data-wordmark]") || el.classList.contains("hero__title")) return;
           const mode = el.dataset.split;
           if (mode === "chars") {
-            const s = SplitText.create(el, { type: "chars,words", mask: "chars" });
+            const s = SplitText.create(el, { type: "chars,words", mask: "chars", aria: "hidden" });
             splits.push(s);
             reg(el, gsap.from(s.chars, { yPercent: 108, duration: T.text, stagger: T.char, ease: E.strong, scrollTrigger: st(el) }));
           } else if (mode === "words") {
-            const s = SplitText.create(el, { type: "words", mask: "words" });
+            const s = SplitText.create(el, { type: "words", mask: "words", aria: "hidden" });
             splits.push(s);
             const half = Math.ceil(s.words.length / 2);
             const tl = gsap.timeline({ scrollTrigger: st(el), defaults: { duration: 1.3, ease: E.strong } });
@@ -157,7 +158,7 @@ export function Motion() {
             tl.from(s.words.slice(half), { xPercent: 60, opacity: 0, stagger: 0.06 }, 0.08);
             reg(el, tl);
           } else if (mode === "lines") {
-            const s = SplitText.create(el, { type: "lines", mask: "lines" });
+            const s = SplitText.create(el, { type: "lines", mask: "lines", aria: "hidden" });
             splits.push(s);
             reg(el, gsap.from(s.lines, { yPercent: 105, duration: T.base, stagger: 0.12, ease: E.out, scrollTrigger: st(el, "top 88%") }));
           }
@@ -165,7 +166,7 @@ export function Motion() {
 
         document.querySelectorAll<HTMLElement>("[data-reveal=mask-up]").forEach((el) => {
           if (el.tagName === "P") {
-            const s = SplitText.create(el, { type: "lines", mask: "lines" });
+            const s = SplitText.create(el, { type: "lines", mask: "lines", aria: "hidden" });
             splits.push(s);
             reg(el, gsap.from(s.lines, { yPercent: 100, duration: T.base, stagger: T.stagger, ease: E.out, delay: 0.25, scrollTrigger: st(el, "top 90%") }));
           } else {

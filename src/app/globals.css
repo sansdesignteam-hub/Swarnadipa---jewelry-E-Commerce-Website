@@ -918,9 +918,7 @@ a {
     font-size: 12px;
   }
   .hero__toggle {
-    left: auto;
-    right: 16px;
-    top: 16px;
+    display: none; /* no hero clip on phones (poster only) */
   }
   .lifestyle {
     display: flex;
@@ -1826,6 +1824,10 @@ a {
   }
   .seasonal__img--main {
     object-position: 38% 50%;
+  }
+  .seasonal__img--silver,
+  .seasonal__img--diamond {
+    object-position: 20% 50%;
   }
   .seasonal__cards {
     position: relative;
