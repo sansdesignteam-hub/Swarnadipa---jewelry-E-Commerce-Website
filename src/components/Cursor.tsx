@@ -48,7 +48,8 @@ export function Cursor() {
 
   return (
     <div ref={el} className="cursor" aria-hidden="true" style={{ display: enabled ? undefined : "none" }}>
-      {label}
+      {/* GSAP owns the outer transform (position); the disc scales on its own so the two never fight */}
+      <span className="cursor__disc">{label}</span>
     </div>
   );
 }

@@ -21,7 +21,7 @@ function ProductCard({ p, index, active }: { p: Product; index: number; active: 
       <button
         className={`pcard__btn${active ? " is-active" : ""}`}
         aria-pressed={active}
-        data-cursor="View Product"
+        data-cursor={active ? "Viewing" : "Quick View"}
         onClick={(e) => openProduct(p.id, { returnFocus: e.currentTarget })}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();

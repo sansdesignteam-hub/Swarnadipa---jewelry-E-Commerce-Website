@@ -45,21 +45,30 @@ export const PRODUCTS: Product[] = [
     name: "Starring eyes",
     price: "€254,10",
     category: "rings",
-    images: [{ src: `${P}/starring-eyes.jpg`, alt: "Rose gold solitaire ring with a round diamond" }],
+    images: [
+      { src: `${P}/starring-eyes.jpg`, alt: "Rose gold solitaire ring with a round diamond" },
+      { src: `${P}/starring-eyes-worn.jpg`, alt: "Hand on cream silk wearing the rose gold solitaire ring", position: "45% 30%" },
+    ],
   },
   {
     id: "wildflower-rings",
     name: "Wildflower rings",
     price: "€254,10",
     category: "rings",
-    images: [{ src: `${C}/hero-rings.jpg`, alt: "Stacked rose gold rings with diamond halo and scattered stones" }],
+    images: [
+      { src: `${C}/hero-rings.jpg`, alt: "Stacked rose gold rings with diamond halo and scattered stones" },
+      { src: `${P}/wildflower-rings-worn.jpg`, alt: "Hand on white linen wearing the stacked rose gold rings", position: "55% 45%" },
+    ],
   },
   {
     id: "blind-heritage",
     name: "Blind heritage",
     price: "€254,10",
     category: "rings",
-    images: [{ src: `${P}/blind-heritage.jpg`, alt: "Yellow gold ring with an oval diamond and pavé band" }],
+    images: [
+      { src: `${P}/blind-heritage.jpg`, alt: "Yellow gold ring with an oval diamond and pavé band" },
+      { src: `${P}/blind-heritage-worn.jpg`, alt: "Hand resting at the collarbone wearing the oval diamond ring", position: "40% 60%" },
+    ],
   },
   {
     id: "zatine-ring-series",

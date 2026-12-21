@@ -101,8 +101,8 @@ export function Motion() {
         // hero exit: slow push-in, cards drift to the edges
         if (desktop) {
           gsap.to("[data-hero-media]", { scale: 1.06, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-          gsap.to("[data-float-card=left]", { x: -60, y: 40, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-          gsap.to("[data-float-card=right]", { x: 60, y: -20, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+          gsap.to("[data-float-card=left]", { y: 40, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+          gsap.to("[data-float-card=right]", { y: -20, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
           // mouse parallax on floating cards, two depths
           const hero = document.querySelector<HTMLElement>(".hero");

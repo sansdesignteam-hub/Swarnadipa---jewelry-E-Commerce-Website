@@ -1183,10 +1183,6 @@ a {
     border-color: rgb(0 0 0 / 0.25);
     background: rgb(255 255 255 / 0.5);
   }
-  .pcard__btn:hover .pcard__view {
-    opacity: 1;
-    transform: none;
-  }
 }
 .pcard__btn:focus-visible {
   outline-offset: -4px;
@@ -2236,25 +2232,34 @@ a {
   top: 0;
   z-index: 60;
   pointer-events: none;
+  width: 0;
+  height: 0;
+}
+.cursor__disc {
+  position: absolute;
+  left: -46px;
+  top: -46px;
   display: grid;
   place-items: center;
   width: 92px;
   height: 92px;
-  margin: -46px 0 0 -46px;
+  padding: 0 10px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.18);
-  border: 1px solid rgb(255 255 255 / 0.7);
+  /* Solid ink disc: reads on light product shots and dark campaign media alike */
+  background: rgb(17 17 17 / 0.86);
+  border: 1px solid rgb(255 255 255 / 0.18);
   backdrop-filter: blur(8px);
   color: var(--white);
   font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
   opacity: 0;
   scale: 0.4;
   transition: opacity 0.35s var(--ease-soft), scale 0.5s var(--ease-out);
 }
-.cursor.is-on {
+.cursor.is-on .cursor__disc {
   opacity: 1;
   scale: 1;
 }
@@ -2434,3 +2439,4 @@ h1, h2, h3 {
   }
 }
 @media (max-width: 1023px) { .credit__enq a { display:inline-block; padding-block:12px; margin-block:-12px; } }
+
