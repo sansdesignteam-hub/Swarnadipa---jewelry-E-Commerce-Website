@@ -31,7 +31,7 @@
 ## Cinematic video report (Magnific, Kling 2.5, 1080p, 24 fps)
 | ID | Clip | Result | Delivery |
 |---|---|---|---|
-| SW-V01 | Hero rings, 10 s | 1st take **rejected**: the rings separated and rearranged (identity change). 2nd take: locked camera with a light sweep, rings stable. Seamless loop (same first and last frame). | Desktop only. On phones the 16:9 clip can't match the 4:5 poster, and dropping it keeps the hero (LCP) fast. |
+| SW-V01 | Hero rings, 10 s → 20 s loop | v1 (light sweep only) was too still. v2, after Sans asked for a more engaging hero: slow push-in toward the halo diamond with light passing across the rings and starburst flares on the diamonds. Two takes made: the orbit take was **rejected** (the bands rearranged); the push-in take keeps the rings identical. Looped by playing forward then reversed. | Desktop only. On phones the 16:9 clip can't match the 4:5 poster, and dropping it keeps the hero (LCP) fast. |
 | SW-V02 | Lifestyle model | **Not made.** Face and hands carry the highest AI risk, so this waits for your call. | Still image |
 | SW-V03 | Ring rotation | 5 s clip. The first 1.6 s run front view → clean three-quarter view, exported as 39 WebP frames (628 KB). | Canvas: plays forward on hover/focus and back on leave; scroll-triggered on touch |
 | SW-V04 | Earrings campaign, 5 s | Natural sway, hoops unchanged, loop. | Desktop + mobile. The poster is the clip's 9:16 crop, so the earrings stage is framed a bit tighter than Figma. |
@@ -40,7 +40,7 @@
 | SW-V07 | Glorious diamond ring, 5 s | Same approach. The source shows a loose emerald-cut stone, not a ring. Stable. | Desktop + mobile |
 | SW-V08 | Footer hand | **Not made**, same reason as V02. | Still image |
 
-Credits used: about 3,500 (7 clips at 325–650, 2 outpaints at 130). About 6,200 are left.
+Credits used: about 4,800 (incl. 1,300 for the hero v2 takes) (7 clips at 325–650, 2 outpaints at 130). About 4,900 are left.
 Encoding: H.264 MP4 (≤4 Mbps, faststart) + VP9 WebM at ≤1600 px, mobile MP4 ≤1.8 Mbps, no audio. Videos load within 300 px of the viewport, pause off-screen, never download under reduced motion, and fade in over the poster, which is the clip's own first frame. The pause/play control appears wherever a clip loops.
 
 ## T8 — Audit report
