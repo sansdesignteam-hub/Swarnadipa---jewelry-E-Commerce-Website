@@ -4,7 +4,7 @@ import { CinemaMedia } from "./CinemaMedia";
 import { Chevrons } from "./Icons";
 import { useStage } from "./StageContext";
 import { VIDEOS } from "@/lib/videos";
-import { RingRotation } from "./RingRotation";
+import Image from "next/image";
 
 export function Glint({ x, y }: { x: string; y: string }) {
   // Decorative light glint from the design (non-interactive, hidden from assistive tech)
@@ -49,13 +49,17 @@ export function Lifestyle() {
           aria-label="Luxury jewelry set, €224,10. View product"
           onClick={(e) => openProduct("luxury-jewelry-set", { scroll: true, returnFocus: e.currentTarget })}
         />
-        <div className="panel__media panel__media--ring" data-panel-media>
-          <RingRotation />
+        <div className="panel__media" data-panel-media>
+          {/* own photograph: the 360° turn of the twist ring now lives in the ring story below */}
+          <Image
+            src="/images/products/luxury-jewelry-set.jpg"
+            alt="Matching rose gold set: twist halo ring, halo stud earrings and halo pendant necklace"
+            fill
+            sizes="(min-width:1024px) 50vw, 88vw"
+            className="panel__img panel__img--set"
+          />
         </div>
         <span className="panel__fade" aria-hidden="true" />
-        <Glint x="77.9%" y="36.1%" />
-        <Glint x="16.1%" y="23.9%" />
-        <Glint x="47.5%" y="61.4%" />
         <div className="panel__label" data-panel-label>
           <span>
             <span className="panel__name">Luxury jewelry set</span>

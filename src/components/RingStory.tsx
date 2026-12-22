@@ -18,6 +18,15 @@ import { useStage } from "./StageContext";
  * Without JavaScript or with reduced motion the three steps are simply stacked, all visible.
  */
 
+// Cut-out of the front turntable frame (halo-twist-ring-cut.webp, 378 × 336) inside the 800 px frame,
+// and where its halo sits, as fractions. Measured from the images.
+const CUT = { x: 234 / 800, y: 220 / 800, w: 378 / 800, ratio: 336 / 378, halo: { x: 126 / 378, y: 260 / 336, d: 120 / 378 } };
+// Worn photograph (halo-twist-worn.jpg, 1200 × 1500): halo centre and diameter as fractions of the width/height.
+const WORN = { w: 1200, h: 1500, halo: { x: 618 / 1200, y: 762 / 1500, d: 80 / 1200 } };
+
+// Landing pose on the finger: the photographed ring sits a little smaller and turned with the hand.
+const LAND = { scale: 0.74, rotate: 16 };
+
 const STEPS = [
   { no: "01", title: "Handcrafted by artisans.", text: "Every curve of the twist band is shaped by hand, blending elegance with sophistication." },
   { no: "02", title: "Set in 18K solid gold.", text: "A halo of certified diamonds, held in 18K solid rose gold." },
@@ -79,6 +88,9 @@ export function RingStory() {
     const notes = [...sec.querySelectorAll<HTMLElement>("[data-callout]")];
     const photo = sec.querySelector<HTMLElement>("[data-rstory-photo]");
     const ring = sec.querySelector<HTMLElement>("[data-rstory-ring]");
+    const visual = sec.querySelector<HTMLElement>(".rstory__visual");
+    const flyer = sec.querySelector<HTMLElement>("[data-rstory-flyer]");
+    const cleanups: (() => void)[] = [];
     let active = -1;
     const setStep = (n: number) => {
       if (n === active) return;
@@ -95,7 +107,6 @@ export function RingStory() {
       gsap.set(steps.slice(1).map((s) => s.querySelectorAll("[data-roll]")), { yPercent: 110 });
       gsap.set(steps.slice(1).map((s) => s.querySelector("p")), { opacity: 0 });
       gsap.set(notes, { opacity: 0, y: 8 });
-      gsap.set(photo, { clipPath: "circle(0% at 50% 50%)" });
 
       const roll = (from: HTMLElement, to: HTMLElement, at: number, tl: gsap.core.Timeline) => {
         tl.to(from.querySelectorAll("[data-roll]"), { yPercent: -110, duration: 0.05, ease: "power2.in" }, at)
@@ -124,10 +135,46 @@ export function RingStory() {
         .to(notes, { opacity: 0, duration: 0.04 }, 0.6)
         .to(lines, { strokeDashoffset: (i, el: SVGPathElement) => -el.getTotalLength(), duration: 0.06 }, 0.6);
       roll(steps[1], steps[2], 0.61, tl);
-      // 3 — the worn photograph opens from the centre; the ring sinks back
-      tl.to(ring, { scale: 0.86, opacity: 0, duration: 0.18, ease: "power2.in" }, 0.66)
-        .to(photo, { clipPath: "circle(75% at 50% 50%)", duration: 0.24, ease: "power2.inOut" }, 0.66)
-        .to({}, { duration: 0.1 }); // short hold on the final frame before the stage releases
+      // 3 — the ring lifts off the page, flies in an arc and lands on the finger in the worn photograph,
+      //     which opens around the landing point; the flyer then hands over to the photo's own ring.
+      const geo = () => {
+        const vis = (visual as HTMLElement).getBoundingClientRect();
+        const rb = (ring as HTMLElement).getBoundingClientRect();
+        // start: the cut-out sits exactly where the ring is drawn in the front frame
+        const sx = rb.left - vis.left + rb.width * CUT.x, sy = rb.top - vis.top + rb.height * CUT.y, sw = rb.width * CUT.w;
+        // target: the halo on the finger, through object-fit: cover (centred)
+        const k = Math.max(vis.width / WORN.w, vis.height / WORN.h);
+        const ox = (vis.width - WORN.w * k) / 2, oy = (vis.height - WORN.h * k) / 2;
+        const hx = ox + WORN.halo.x * WORN.w * k, hy = oy + WORN.halo.y * WORN.h * k;
+        // the cut-out is scaled and turned around its own halo, so only the halo point has to meet
+        const tw = ((WORN.halo.d * WORN.w * k) / CUT.halo.d) * LAND.scale;
+        const tx = hx - CUT.halo.x * sw, ty = hy - CUT.halo.y * sw * CUT.ratio;
+        return { sx, sy, sw, tx, ty, ts: tw / sw, hx: (hx / vis.width) * 100, hy: (hy / vis.height) * 100, vh: vis.height };
+      };
+      let g = geo();
+      const fit = () => {
+        g = geo();
+        gsap.set(flyer, { width: g.sw });
+      };
+      fit();
+      ScrollTrigger.addEventListener("refreshInit", fit);
+      gsap.set(flyer, { x: () => g.sx, y: () => g.sy, opacity: 0, transformOrigin: `${CUT.halo.x * 100}% ${CUT.halo.y * 100}%` });
+      tl.set(lines, { opacity: 0 }, 0.635)
+        .set(flyer, { opacity: 1 }, 0.64)
+        .set(ring, { opacity: 0 }, 0.641)
+        .to(flyer, {
+          keyframes: [
+            { x: () => g.sx + (g.tx - g.sx) * 0.35, y: () => Math.min(g.sy, g.ty) - g.vh * 0.18, rotation: -14, scale: () => 1 + (g.ts - 1) * 0.25, filter: "drop-shadow(0px 26px 22px rgba(0,0,0,0.22))", ease: "sine.out" },
+            { x: () => g.tx, y: () => g.ty, rotation: LAND.rotate, scale: () => g.ts * 1.06, filter: "drop-shadow(0px 4px 4px rgba(0,0,0,0.18))", ease: "sine.inOut" },
+          ],
+          duration: 0.22,
+        }, 0.645)
+        .fromTo(photo, { clipPath: () => `circle(0% at ${g.hx}% ${g.hy}%)` }, { clipPath: () => `circle(150% at ${g.hx}% ${g.hy}%)`, duration: 0.2, ease: "power2.in" }, 0.69)
+        // settle: the band tips over the finger (flattens a little) as it seats
+        .to(flyer, { scaleX: () => g.ts, scaleY: () => g.ts * 0.82, duration: 0.03, ease: "power2.out" }, 0.865)
+        .to(flyer, { opacity: 0, duration: 0.06, ease: "sine.inOut" }, 0.875)
+        .to({}, { duration: 0.08 }); // short hold on the final frame before the stage releases
+      cleanups.push(() => ScrollTrigger.removeEventListener("refreshInit", fit));
     }, sec);
     setStep(0);
 
@@ -144,6 +191,7 @@ export function RingStory() {
     return () => {
       io.disconnect();
       cta?.removeEventListener("focus", onFocus);
+      cleanups.forEach((f) => f());
       gctx.revert();
       sec.classList.remove("rstory--live", "is-ready");
     };
@@ -196,8 +244,10 @@ export function RingStory() {
             <span className="rstory__note rstory__note--b" data-callout>18K solid rose gold</span>
           </div>
           <div className="rstory__photo" data-rstory-photo>
-            <Image src="/images/campaigns/lifestyle-model.jpg" alt="Model touching her face, wearing the Luxury ring series" fill sizes="(min-width:1024px) 62vw, 100vw" />
+            <Image src="/images/products/halo-twist-worn.jpg" alt="Hand wearing the rose gold twist ring with a diamond halo" fill sizes="(min-width:1024px) 62vw, 100vw" />
           </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="rstory__flyer" data-rstory-flyer src="/images/products/halo-twist-ring-cut.webp" alt="" aria-hidden="true" width={378} height={336} />
         </div>
       </div>
     </section>

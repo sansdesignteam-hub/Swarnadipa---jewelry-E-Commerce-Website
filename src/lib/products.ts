@@ -37,7 +37,7 @@ export const PRODUCTS: Product[] = [
     category: "rings",
     images: [
       { src: `${P}/halo-twist-ring.jpg`, alt: "Rose gold twist ring with a round diamond halo", position: "50% 50%" },
-      { src: `${C}/lifestyle-model.jpg`, alt: "Model touching her face, wearing a diamond ring", position: "50% 35%" },
+      { src: `${P}/halo-twist-worn.jpg`, alt: "Hand wearing the rose gold twist ring with a diamond halo", position: "50% 50%" },
     ],
   },
   {
@@ -56,7 +56,7 @@ export const PRODUCTS: Product[] = [
     price: "€254,10",
     category: "rings",
     images: [
-      { src: `${C}/hero-rings.jpg`, alt: "Stacked rose gold rings with diamond halo and scattered stones" },
+      { src: `${P}/wildflower-rings.jpg`, alt: "Three stacked rose gold rings with a diamond halo and scattered stones" },
       { src: `${P}/wildflower-rings-worn.jpg`, alt: "Hand on white linen wearing the stacked rose gold rings", position: "55% 45%" },
     ],
   },
@@ -124,7 +124,7 @@ export const PRODUCTS: Product[] = [
     name: "Luxury jewelry set",
     price: "€224,10",
     category: "jewelry-set",
-    images: [{ src: `${P}/halo-twist-ring.jpg`, alt: "Rose gold twist ring with a round diamond halo" }],
+    images: [{ src: `${P}/luxury-jewelry-set.jpg`, alt: "Matching rose gold set: twist halo ring, halo stud earrings and halo pendant necklace", position: "50% 55%" }],
   },
 ];
 
