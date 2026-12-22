@@ -2543,3 +2543,276 @@ h1, h2, h3 {
   transform: translateY(-2px);
 }
 @media (max-width: 1023px) { .footer__social { gap: 10px; } }
+
+/* ───────────────────────── Ring story (scroll-told Luxury ring series) ───────────────────────── */
+.rstory {
+  --rs-top: calc(72 * var(--u));
+  --rs-bg: rgb(238 238 238);
+  margin-top: calc(120 * var(--u));
+  padding: 0 calc(36 * var(--u));
+}
+.rstory__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(470 * var(--u)) 1fr;
+  gap: calc(48 * var(--u));
+}
+.rstory__steps {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(56 * var(--u));
+}
+.rstory__step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+}
+.rstory__no {
+  font-size: max(12px, calc(14 * var(--u)));
+  letter-spacing: 0.08em;
+  color: var(--ink-70);
+}
+.rstory__title {
+  font-family: var(--font-display);
+  font-size: calc(56 * var(--u));
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  font-weight: 400;
+}
+.rstory__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.rstory__mask > span {
+  display: block;
+}
+.rstory__text {
+  max-width: calc(420 * var(--u));
+}
+.rstory__cta {
+  margin-top: calc(8 * var(--u));
+}
+.rstory__dots {
+  display: none;
+}
+.rstory__visual {
+  position: relative;
+  display: grid;
+  gap: calc(24 * var(--u));
+}
+.rstory__ring {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--rs-bg);
+  overflow: hidden;
+}
+.rstory__poster,
+.rstory__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+.rstory__canvas {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.rstory.is-ready .rstory__canvas {
+  opacity: 1;
+}
+.rstory__lines,
+.rstory__note {
+  display: none;
+}
+.rstory__photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.rstory__photo img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* live (JS + motion allowed): a sticky stage the page scrolls through */
+.rstory--live {
+  height: 420svh;
+  padding: 0;
+}
+.rstory--live .rstory__stage {
+  position: sticky;
+  top: var(--rs-top);
+  height: calc(100svh - var(--rs-top));
+  padding: calc(24 * var(--u)) calc(36 * var(--u)) calc(36 * var(--u));
+}
+.rstory--live .rstory__steps {
+  display: grid;
+  align-content: center;
+}
+.rstory--live .rstory__step {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+.rstory--live .rstory__step.is-on {
+  pointer-events: auto;
+}
+.rstory--live .rstory__no,
+.rstory--live .rstory__cta {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-soft);
+}
+.rstory--live .rstory__step.is-on .rstory__no,
+.rstory--live .rstory__step.is-on .rstory__cta,
+.rstory--live .rstory__cta:focus-visible {
+  opacity: 1;
+}
+.rstory--live .rstory__dots {
+  position: absolute;
+  right: calc(36 * var(--u));
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rstory__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(17 17 17 / 0.22);
+  transition: background-color 0.4s, scale 0.4s var(--ease-out);
+}
+.rstory__dot.is-on {
+  background: var(--black);
+  scale: 1.35;
+}
+.rstory--live .rstory__visual {
+  display: block;
+  background: var(--rs-bg);
+  overflow: hidden;
+}
+.rstory__ringbox {
+  position: relative;
+}
+.rstory--live .rstory__ringbox {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 86%;
+  max-width: 86%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.rstory--live .rstory__ring {
+  position: absolute;
+  inset: 0;
+  /* frame edges melt into the panel colour (V6) */
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+}
+.rstory--live .rstory__lines {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rstory__lines path {
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 0.16;
+}
+.rstory--live .rstory__note {
+  display: block;
+  position: absolute;
+  font-size: max(12px, calc(15 * var(--u)));
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--black);
+}
+.rstory__note--a {
+  right: 84%;
+  top: 36%;
+  translate: 0 -50%;
+  margin-right: 10px;
+}
+.rstory__note--b {
+  left: 90%;
+  top: 68%;
+  translate: 0 -50%;
+  margin-left: 10px;
+}
+.rstory--live .rstory__photo {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 1023px) {
+  .rstory {
+    --rs-top: 64px;
+    margin-top: 96px;
+    padding: 0 20px;
+  }
+  .rstory__stage {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .rstory__title {
+    font-size: 34px;
+  }
+  .rstory__text {
+    max-width: none;
+  }
+  .rstory--live {
+    height: 340svh;
+  }
+  .rstory--live .rstory__stage {
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    padding: 20px 20px 24px;
+  }
+  .rstory--live .rstory__steps {
+    min-height: 190px;
+    align-content: start;
+    padding-right: 28px;
+  }
+  .rstory--live .rstory__dots {
+    right: 20px;
+    top: 28px;
+    translate: none;
+  }
+  .rstory--live .rstory__ringbox {
+    height: auto;
+    width: 64%;
+    max-width: none;
+    max-height: 92%;
+  }
+  .rstory--live .rstory__note {
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
+    width: 54px;
+  }
+  .rstory__note--a {
+    margin-right: 4px;
+  }
+  .rstory__note--b {
+    margin-left: 4px;
+  }
+  .rstory__note--a {
+    text-align: right;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rstory--live .rstory__ringbox {
+    width: auto;
+    height: 80%;
+  }
+}

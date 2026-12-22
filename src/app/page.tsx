@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Hero, Wordmark } from "@/components/Hero";
 import { Lifestyle } from "@/components/Lifestyle";
 import { SpecialProduct } from "@/components/SpecialProduct";
+import { RingStory } from "@/components/RingStory";
 import { NewCollection } from "@/components/NewCollection";
 import { Seasonal } from "@/components/Seasonal";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -21,6 +22,7 @@ export default function Home() {
           <Lifestyle />
         </div>
         <SpecialProduct />
+        <RingStory />
         <NewCollection />
         <Seasonal />
       </main>
