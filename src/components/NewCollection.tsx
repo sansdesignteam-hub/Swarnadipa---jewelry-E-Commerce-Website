@@ -9,26 +9,51 @@ import { mailto } from "@/lib/products";
 
 /*
  * Floating editorial gallery. Geometry in design px (1440 frame, gallery box 1440 × 1117).
- * Tiles A–F crop one necklace photograph (Figma mask groups 79:1107 and 79:1127; the second
- * group is mirrored), tile C is the Vounde earrings photo.
+ * Two groups of tiles each crop one photograph (Figma mask groups 79:1107 and 79:1127): A–B the
+ * Leaf necklace, D–F the worn Wildflower rings. Tile C is the Vounde earrings photo. On hover the
+ * whole photograph fills in behind its group, so the crops read as one picture.
  */
-const IMG_W = 1160;
-const IMG_H = 1739.1; // necklace photo at its natural aspect, 1160 wide (the Figma fill squashes it ~20%; V4)
-const G1 = { x: 333.5, y: -357, flip: false }; // pendant kept where the design places it
-const G2 = { x: -54.5, y: 212, flip: true };
+// Each group is one photograph seen through several tiles. Photo boxes in design px; flip mirrors it.
+// m: the small-screen composition, where the group's tiles sit side by side as one strip of the photo.
+//    z = photo width as a multiple of the strip width, f = focus point in the photo, t = where it lands in the strip.
+type Strip = { z: number; tx: number };
+type Group = {
+  x: number; y: number; w: number; h: number; flip: boolean; src: string; product: string;
+  m: { fx: number; fy: number; phone: Strip; tablet: Strip };
+};
+// necklace photo at its natural aspect, 1160 wide (the Figma fill squashes it ~20%; V4); pendant kept where the design places it
+const G1: Group = { x: 333.5, y: -357, w: 1160, h: 1739.1, flip: false, src: "/images/campaigns/leaf-necklace.jpg", product: "leaf-necklace",
+  m: { fx: 0.5, fy: 0.42, phone: { z: 1.56, tx: 0.75 }, tablet: { z: 1.56, tx: 0.75 } } };
+// second group: the worn Wildflower stack, its rings centred in the middle tile
+const G2: Group = { x: -54, y: 298, w: 1160, h: 1450, flip: false, src: "/images/products/wildflower-rings-worn.jpg", product: "wildflower-rings",
+  m: { fx: 0.583, fy: 0.44, phone: { z: 1.8, tx: 0.25 }, tablet: { z: 1.25, tx: 0.5 } } };
+const GROUPS = [G1, G2];
 
-type Tile = { id: string; x: number; y: number; w: number; h: number; g?: typeof G1; speed: number; product?: string; label?: { name: string; price: string } };
+// position of each tile in its small-screen strip: [phone index, phone count, tablet index, tablet count]
+const STRIP: Record<string, [number, number, number, number]> = { a: [0, 2, 0, 2], b: [1, 2, 1, 2], d: [0, 0, 0, 3], e: [0, 2, 1, 3], f: [1, 2, 2, 3] };
+
+type Tile = { id: string; x: number; y: number; w: number; h: number; g?: Group; speed: number; product?: string; label?: { name: string; price: string } };
 
 const TILES: Tile[] = [
   { id: "a", x: 340.5, y: 0, w: 371, h: 361, g: G1, speed: -40, product: "leaf-necklace", label: { name: "Leaf Necklace", price: "€ 300" } },
   { id: "b", x: 728.5, y: 186, w: 371, h: 362, g: G1, speed: -90, product: "leaf-necklace" },
   { id: "c", x: 1116.5, y: 361, w: 356, h: 361, speed: 30, product: "vounde-earrings", label: { name: "Vounde earings", price: "€ 275" } },
-  { id: "d", x: -47.5, y: 575, w: 371, h: 361, g: G2, speed: -140, product: "leaf-necklace" },
-  { id: "e", x: 340.5, y: 755, w: 371, h: 362, g: G2, speed: -15, product: "leaf-necklace" },
-  { id: "f", x: 728.5, y: 569, w: 371, h: 361, g: G2, speed: -70, product: "leaf-necklace" },
+  { id: "d", x: -47.5, y: 575, w: 371, h: 361, g: G2, speed: -140, product: "wildflower-rings" },
+  { id: "e", x: 340.5, y: 755, w: 371, h: 362, g: G2, speed: -15, product: "wildflower-rings" },
+  { id: "f", x: 728.5, y: 569, w: 371, h: 361, g: G2, speed: -70, product: "wildflower-rings", label: { name: "Wildflower rings", price: "€ 254,10" } },
 ];
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+
+const stripVars = (t: Tile) => {
+  const g = t.g!;
+  const [ip, np, it, nt] = STRIP[t.id];
+  return {
+    "--ip": ip, "--np": np, "--zp": g.m.phone.z, "--txp": g.m.phone.tx,
+    "--it": it, "--nt": nt, "--zt": g.m.tablet.z, "--txt": g.m.tablet.tx,
+    "--fx": g.m.fx, "--fy": g.m.fy, "--ar": `${g.w} / ${g.h}`,
+  } as React.CSSProperties;
+};
 
 /*
  * Desktop pointer layer (fine pointer, motion allowed):
@@ -64,7 +89,9 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
         t.el.style.translate = `${dx.toFixed(2)}px ${dy.toFixed(2)}px`;
         // crops of the shared photograph cancel their frame's drift, so the picture stays whole (window effect)
         if (t.photo) t.photo.style.translate = `${(-dx).toFixed(2)}px ${(-dy).toFixed(2)}px`;
-        const goX = t === active ? t.tpx : 0, goY = t === active ? t.tpy : 0;
+        // crops of a shared photo don't pan: they stay aligned with the whole picture behind them
+        const pan = t === active && !t.photo;
+        const goX = pan ? t.tpx : 0, goY = pan ? t.tpy : 0;
         t.px = lerp(t.px, goX, 0.1);
         t.py = lerp(t.py, goY, 0.1);
         if (Math.abs(t.px - goX) + Math.abs(t.py - goY) > 0.002) moving = true;
@@ -104,6 +131,8 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
       const product = t?.el.dataset.product;
       g.classList.toggle("has-hover", !!t);
       for (const o of tiles) o.el.classList.toggle("is-related", !!product && o.el.dataset.product === product);
+      // the whole photograph fills in behind the group, so its tiles read as one picture
+      g.querySelectorAll<HTMLElement>("[data-whole]").forEach((w) => w.classList.toggle("is-on", !!product && w.dataset.whole === product));
       kick();
     };
     const offs = tiles.flatMap((t) => {
@@ -115,6 +144,19 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
     });
     const onLeave = () => { tmx = 0; tmy = 0; setActive(null); };
 
+    // keyboard: focusing a product tile shows its whole photograph too (A2)
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onFocus = (e: FocusEvent) => {
+      if (!wide.matches) return;
+      const t = tiles.find((o) => o.el === e.target);
+      if (t) setActive(t);
+    };
+    const onBlur = (e: FocusEvent) => {
+      if (!g.contains(e.relatedTarget as Node)) setActive(null);
+    };
+    g.addEventListener("focusin", onFocus);
+    g.addEventListener("focusout", onBlur);
+
     const on = () => ok.matches && !reduce.matches;
     if (on()) {
       g.addEventListener("pointermove", onMove);
@@ -124,6 +166,8 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
       cancelAnimationFrame(raf);
       g.removeEventListener("pointermove", onMove);
       g.removeEventListener("pointerleave", onLeave);
+      g.removeEventListener("focusin", onFocus);
+      g.removeEventListener("focusout", onBlur);
       offs.forEach((f) => f());
       g.classList.remove("has-hover");
       for (const t of tiles) {
@@ -161,11 +205,31 @@ export function NewCollection() {
       </div>
 
       <div className="gallery" data-gallery ref={galleryRef}>
+        {GROUPS.map((g) => {
+          const ts = TILES.filter((t) => t.g === g);
+          // padded past the tiles by their largest scroll drift, so no edge shows while they move
+          const pad = 60;
+          const x0 = Math.min(...ts.map((t) => t.x)) - pad, y0 = Math.min(...ts.map((t) => t.y)) - pad;
+          const x1 = Math.max(...ts.map((t) => t.x + t.w)) + pad, y1 = Math.max(...ts.map((t) => t.y + t.h)) + pad;
+          return (
+            <span
+              key={g.product}
+              className="gwhole"
+              data-whole={g.product}
+              aria-hidden="true"
+              style={{ left: pct(x0, 1440), top: pct(y0, 1117), width: pct(x1 - x0, 1440), height: pct(y1 - y0, 1117) }}
+            >
+              <span className="gtile__crop" style={{ left: pct(g.x - x0, x1 - x0), top: pct(g.y - y0, y1 - y0), width: pct(g.w, x1 - x0), height: pct(g.h, y1 - y0), transform: g.flip ? "scaleX(-1)" : undefined }}>
+                <Image src={g.src} alt="" fill sizes="(min-width:1024px) 82vw, 1px" />
+              </span>
+            </span>
+          );
+        })}
         {TILES.map((t) => (
           <button
             key={t.id}
             className={`gtile gtile--${t.id}`}
-            style={{ left: pct(t.x, 1440), top: pct(t.y, 1117), width: pct(t.w, 1440), height: pct(t.h, 1117) }}
+            style={{ left: pct(t.x, 1440), top: pct(t.y, 1117), width: pct(t.w, 1440), height: pct(t.h, 1117), ...(t.g ? stripVars(t) : {}) }}
             data-speed={t.speed}
             data-product={t.product}
             data-gtile
@@ -183,12 +247,12 @@ export function NewCollection() {
                   style={{
                     left: pct(t.g.x - t.x, t.w),
                     top: pct(t.g.y - t.y, t.h),
-                    width: pct(IMG_W, t.w),
-                    height: pct(IMG_H, t.h),
+                    width: pct(t.g.w, t.w),
+                    height: pct(t.g.h, t.h),
                     transform: t.g.flip ? "scaleX(-1)" : undefined,
                   }}
                 >
-                  <Image src="/images/campaigns/leaf-necklace.jpg" alt="" fill sizes="(min-width:1024px) 82vw, 200vw" />
+                  <Image src={t.g.src} alt="" fill sizes="(min-width:1024px) 82vw, 200vw" />
                 </span>
               ) : (
                 <Image src="/images/products/vounde-earrings.jpg" alt="" fill sizes="(min-width:1024px) 26vw, 60vw" className="gtile__img" />
