@@ -2676,24 +2676,33 @@ h1, h2, h3 {
 }
 .rstory--live .rstory__dots {
   position: absolute;
-  right: calc(36 * var(--u));
+  right: calc(28 * var(--u));
   top: 50%;
   translate: 0 -50%;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 .rstory__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgb(17 17 17 / 0.22);
-  transition: background-color 0.4s, scale 0.4s var(--ease-out);
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: rgb(17 17 17 / 0.16);
+  overflow: hidden;
+  position: relative;
 }
-.rstory__dot.is-on {
+.rstory__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: var(--black);
-  scale: 1.35;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.5s var(--ease-out);
+}
+.rstory__dot.is-on::after {
+  transform: none;
 }
 .rstory--live .rstory__visual {
   display: block;
@@ -2736,27 +2745,39 @@ h1, h2, h3 {
 .rstory__lines path {
   fill: none;
   stroke: var(--black);
-  stroke-width: 0.16;
+  stroke-width: 0.12;
+}
+.rstory__lines circle {
+  fill: var(--black);
+}
+.rstory__lines .rstory__ring-mark {
+  fill: rgb(255 255 255 / 0.55);
+  stroke: var(--black);
+  stroke-width: 0.12;
 }
 .rstory--live .rstory__note {
   display: block;
   position: absolute;
-  font-size: max(12px, calc(15 * var(--u)));
-  letter-spacing: -0.02em;
+  font-size: max(11px, calc(12 * var(--u)));
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
   color: var(--black);
 }
+/* labels sit on the end of the horizontal leg, centred on the line */
 .rstory__note--a {
-  right: 84%;
-  top: 36%;
+  right: 76%;
+  top: 44%;
   translate: 0 -50%;
-  margin-right: 10px;
+  margin-right: 12px;
+  text-align: right;
 }
 .rstory__note--b {
-  left: 90%;
-  top: 68%;
+  left: 85%;
+  top: 64%;
   translate: 0 -50%;
-  margin-left: 10px;
+  margin-left: 12px;
 }
 .rstory--live .rstory__photo {
   display: none;
@@ -2792,9 +2813,18 @@ h1, h2, h3 {
     padding-right: 28px;
   }
   .rstory--live .rstory__dots {
-    right: 20px;
-    top: 28px;
+    right: 16px;
+    top: 18px;
     translate: none;
+    flex-direction: row;
+  }
+  .rstory__dot {
+    width: 18px;
+    height: 2px;
+  }
+  .rstory__dot::after {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
   }
   .rstory--live .rstory__ringbox {
     height: auto;
@@ -2803,10 +2833,11 @@ h1, h2, h3 {
     max-height: 92%;
   }
   .rstory--live .rstory__note {
-    font-size: 11px;
-    line-height: 1.25;
+    font-size: 9px;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
     white-space: normal;
-    width: 54px;
+    width: 58px;
   }
   .rstory__note--a {
     margin-right: 4px;

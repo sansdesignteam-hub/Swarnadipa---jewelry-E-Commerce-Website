@@ -87,6 +87,7 @@ export function RingStory() {
     const dots = [...sec.querySelectorAll<HTMLElement>("[data-dot]")];
     const lines = [...sec.querySelectorAll<SVGPathElement>("[data-callout-line]")];
     const notes = [...sec.querySelectorAll<HTMLElement>("[data-callout]")];
+    const marks = [...sec.querySelectorAll<SVGGElement>("[data-callout-dot]")];
     const ring = sec.querySelector<HTMLElement>("[data-rstory-ring]");
     const visual = sec.querySelector<HTMLElement>(".rstory__visual");
     const cleanups: (() => void)[] = [];
@@ -106,6 +107,7 @@ export function RingStory() {
       gsap.set(steps.slice(1).map((s) => s.querySelectorAll("[data-roll]")), { yPercent: 110 });
       gsap.set(steps.slice(1).map((s) => s.querySelector("p")), { opacity: 0 });
       gsap.set(notes, { opacity: 0, y: 8 });
+      gsap.set(marks, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
 
       const roll = (from: HTMLElement, to: HTMLElement, at: number, tl: gsap.core.Timeline) => {
         tl.to(from.querySelectorAll("[data-roll]"), { yPercent: -110, duration: 0.05, ease: "power2.in" }, at)
@@ -129,9 +131,11 @@ export function RingStory() {
       roll(steps[0], steps[1], 0.3, tl);
       // 2 — callouts draw to the halo and the band
       tl.set(lines, { opacity: 1 }, 0.379)
+        .to(marks, { opacity: 1, scale: 1, duration: 0.04, stagger: 0.04, ease: "back.out(2)" }, 0.37)
         .to(lines, { strokeDashoffset: 0, duration: 0.1, stagger: 0.04, ease: "power2.out" }, 0.38)
         .to(notes, { opacity: 1, y: 0, duration: 0.06, stagger: 0.04 }, 0.44)
         .to(notes, { opacity: 0, duration: 0.04 }, 0.6)
+        .to(marks, { opacity: 0, scale: 0.4, duration: 0.04 }, 0.61)
         .to(lines, { strokeDashoffset: (i, el: SVGPathElement) => -el.getTotalLength(), duration: 0.06 }, 0.6);
       roll(steps[1], steps[2], 0.61, tl);
       // 3 — the filmed ring-to-hand transition scrubs with the scroll; the stage grows from the ring square
@@ -145,6 +149,7 @@ export function RingStory() {
       const mask = { v: 100 };
       tl.set(lines, { opacity: 0 }, 0.635)
         .set(notes, { opacity: 0 }, 0.635)
+        .set(marks, { opacity: 0 }, 0.635)
         .set(state, { phase: 1, onComplete: draw }, 0.645)
         .to(state, { wear: WEAR_FRAMES.count - 1, duration: 0.29, ease: "none", onUpdate: draw }, 0.645)
         .to(ring, { scale: cover, duration: 0.2, ease: "power2.inOut" }, 0.7)
@@ -207,21 +212,29 @@ export function RingStory() {
           ))}
         </ol>
 
-        <div className="rstory__dots" aria-hidden="true">
-          {STEPS.map((s) => (
-            <span key={s.no} className="rstory__dot" data-dot />
-          ))}
-        </div>
 
         <div className="rstory__visual">
+          <div className="rstory__dots" aria-hidden="true">
+            {STEPS.map((s) => (
+              <span key={s.no} className="rstory__dot" data-dot />
+            ))}
+          </div>
           <div className="rstory__ringbox" data-rstory-ring>
             <div className="rstory__ring">
               <Image src="/images/products/halo-twist-ring.jpg" alt="Rose gold twist ring with a round diamond halo" fill sizes="(min-width:1024px) 50vw, 90vw" className="rstory__poster" />
               {RING_FRAMES && <canvas ref={canvas} className="rstory__canvas" aria-hidden="true" />}
             </div>
             <svg className="rstory__lines" viewBox="0 0 100 100" aria-hidden="true">
-              <path data-callout-line d="M45 58 L32 36 L16 36" />
-              <path data-callout-line d="M73 49 L80 68 L90 68" />
+              <path data-callout-line d="M40.6 53.4 L34 44 L24 44" />
+              <path data-callout-line d="M74 55.5 L78.5 64 L85 64" />
+              <g data-callout-dot>
+                <circle className="rstory__ring-mark" cx="40.6" cy="53.4" r="1.5" />
+                <circle cx="40.6" cy="53.4" r="0.55" />
+              </g>
+              <g data-callout-dot>
+                <circle className="rstory__ring-mark" cx="74" cy="55.5" r="1.5" />
+                <circle cx="74" cy="55.5" r="0.55" />
+              </g>
             </svg>
             <span className="rstory__note rstory__note--a" data-callout>Certified diamond halo</span>
             <span className="rstory__note rstory__note--b" data-callout>18K solid rose gold</span>
