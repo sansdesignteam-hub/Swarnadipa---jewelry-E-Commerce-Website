@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { Chevrons } from "./Icons";
 import { useStage } from "./StageContext";
 import { scrollToId } from "@/lib/scroll";
@@ -29,8 +30,109 @@ const TILES: Tile[] = [
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
+/*
+ * Desktop pointer layer (fine pointer, motion allowed):
+ *  - tiles drift against the cursor by depth (their scroll speed), so the layers read as one space;
+ *  - the hovered tile's photo pans toward the cursor, like leaning in to inspect the piece;
+ *  - every crop of the same product stays lit while the rest of the gallery dims.
+ * Uses the CSS `translate` property so it never fights GSAP's scroll transform on the same element.
+ */
+function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    const ok = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const tiles = [...g.querySelectorAll<HTMLElement>("[data-gtile]")].map((el) => ({
+      el,
+      inner: el.querySelector<HTMLElement>("[data-gtile-inner]"),
+      depth: 0.35 + (Math.min(Math.abs(Number(el.dataset.speed || 0)), 140) / 140) * 0.65,
+      x: 0, y: 0, px: 0, py: 0, tpx: 0, tpy: 0,
+    }));
+    let mx = 0, my = 0, tmx = 0, tmy = 0, raf = 0, active: (typeof tiles)[number] | null = null;
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+    const tick = () => {
+      mx = lerp(mx, tmx, 0.08);
+      my = lerp(my, tmy, 0.08);
+      const amp = (22 * Math.min(window.innerWidth, 1920)) / 1440;
+      let moving = Math.abs(mx - tmx) + Math.abs(my - tmy) > 0.001;
+      for (const t of tiles) {
+        t.el.style.translate = `${(-mx * amp * t.depth).toFixed(2)}px ${(-my * amp * t.depth).toFixed(2)}px`;
+        const goX = t === active ? t.tpx : 0, goY = t === active ? t.tpy : 0;
+        t.px = lerp(t.px, goX, 0.1);
+        t.py = lerp(t.py, goY, 0.1);
+        if (Math.abs(t.px - goX) + Math.abs(t.py - goY) > 0.002) moving = true;
+        if (t.inner) t.inner.style.translate = `${(-t.px * 2.4).toFixed(3)}% ${(-t.py * 2.4).toFixed(3)}%`;
+      }
+      if (moving) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      raf = 0;
+      // settled: land exactly on the target so the layout ends at the design position at rest (M5)
+      if (!tmx && !tmy && !active) {
+        mx = my = 0;
+        for (const t of tiles) {
+          t.px = t.py = 0;
+          t.el.style.translate = "";
+          if (t.inner) t.inner.style.translate = "";
+        }
+      }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    const onMove = (e: PointerEvent) => {
+      const r = g.getBoundingClientRect();
+      tmx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      tmy = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (active) {
+        const b = active.el.getBoundingClientRect();
+        active.tpx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width) * 2 - 1));
+        active.tpy = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height) * 2 - 1));
+      }
+      kick();
+    };
+    const setActive = (t: (typeof tiles)[number] | null) => {
+      active = t;
+      const product = t?.el.dataset.product;
+      g.classList.toggle("has-hover", !!t);
+      for (const o of tiles) o.el.classList.toggle("is-related", !!product && o.el.dataset.product === product);
+      kick();
+    };
+    const offs = tiles.flatMap((t) => {
+      const enter = () => setActive(t);
+      const leave = () => { if (active === t) setActive(null); };
+      t.el.addEventListener("pointerenter", enter);
+      t.el.addEventListener("pointerleave", leave);
+      return [() => t.el.removeEventListener("pointerenter", enter), () => t.el.removeEventListener("pointerleave", leave)];
+    });
+    const onLeave = () => { tmx = 0; tmy = 0; setActive(null); };
+
+    const on = () => ok.matches && !reduce.matches;
+    if (on()) {
+      g.addEventListener("pointermove", onMove);
+      g.addEventListener("pointerleave", onLeave);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      g.removeEventListener("pointermove", onMove);
+      g.removeEventListener("pointerleave", onLeave);
+      offs.forEach((f) => f());
+      g.classList.remove("has-hover");
+      for (const t of tiles) {
+        t.el.style.translate = "";
+        t.el.classList.remove("is-related");
+        if (t.inner) t.inner.style.translate = "";
+      }
+    };
+  }, [ref]);
+}
+
 export function NewCollection() {
   const { openProduct } = useStage();
+  const galleryRef = useRef<HTMLDivElement>(null);
+  useGalleryPointer(galleryRef);
   return (
     <section className="newcol" aria-labelledby="newcol-title" data-section>
       <div className="newcol__head">
@@ -51,13 +153,14 @@ export function NewCollection() {
         </a>
       </div>
 
-      <div className="gallery" data-gallery>
+      <div className="gallery" data-gallery ref={galleryRef}>
         {TILES.map((t) => (
           <button
             key={t.id}
             className={`gtile gtile--${t.id}`}
             style={{ left: pct(t.x, 1440), top: pct(t.y, 1117), width: pct(t.w, 1440), height: pct(t.h, 1117) }}
             data-speed={t.speed}
+            data-product={t.product}
             data-gtile
             data-cursor="View Product"
             aria-label={t.label ? `${t.label.name}, ${t.label.price}. View product` : undefined}

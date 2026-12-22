@@ -214,6 +214,12 @@ export function Motion() {
             // centred range: at the middle of the scroll the tile sits exactly at its design position (M5)
             gsap.fromTo(t, { y: -sp / 2 }, { y: sp / 2, ease: "none", scrollTrigger: { trigger: "[data-gallery]", start: "top bottom", end: "bottom top", scrub: 0.6 } });
           });
+          // the photo inside each necklace crop drifts against its frame: depth inside the tile as well as between tiles
+          tiles.forEach((t) => {
+            const img = t.querySelector(".gtile__crop img");
+            if (!img) return;
+            gsap.fromTo(img, { yPercent: -2 }, { yPercent: 2, ease: "none", scrollTrigger: { trigger: t, start: "top bottom", end: "bottom top", scrub: 0.8 } });
+          });
         }
 
         // ── 07 values: quiet line reveals, columns one after another
