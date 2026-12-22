@@ -1513,6 +1513,9 @@ a {
 }
 .gtile__crop {
   position: absolute;
+  /* a little bleed so the photo never shows its edge while it counter-moves; every crop of a group
+     shares the same box, so they scale about the same point and still line up */
+  scale: 1.04;
 }
 .gtile__crop img,
 .gtile__img {

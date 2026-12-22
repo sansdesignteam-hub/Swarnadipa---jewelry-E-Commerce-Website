@@ -35,6 +35,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
  *  - tiles drift against the cursor by depth (their scroll speed), so the layers read as one space;
  *  - the hovered tile's photo pans toward the cursor, like leaning in to inspect the piece;
  *  - every crop of the same product stays lit while the rest of the gallery dims.
+ *  - necklace crops counter their frame's drift so the shared photograph stays whole behind them;
  * Uses the CSS `translate` property so it never fights GSAP's scroll transform on the same element.
  */
 function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
@@ -46,6 +47,7 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
     const tiles = [...g.querySelectorAll<HTMLElement>("[data-gtile]")].map((el) => ({
       el,
       inner: el.querySelector<HTMLElement>("[data-gtile-inner]"),
+      photo: el.querySelector<HTMLElement>(".gtile__crop img"),
       depth: 0.35 + (Math.min(Math.abs(Number(el.dataset.speed || 0)), 140) / 140) * 0.65,
       x: 0, y: 0, px: 0, py: 0, tpx: 0, tpy: 0,
     }));
@@ -58,7 +60,10 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
       const amp = (22 * Math.min(window.innerWidth, 1920)) / 1440;
       let moving = Math.abs(mx - tmx) + Math.abs(my - tmy) > 0.001;
       for (const t of tiles) {
-        t.el.style.translate = `${(-mx * amp * t.depth).toFixed(2)}px ${(-my * amp * t.depth).toFixed(2)}px`;
+        const dx = -mx * amp * t.depth, dy = -my * amp * t.depth;
+        t.el.style.translate = `${dx.toFixed(2)}px ${dy.toFixed(2)}px`;
+        // crops of the shared photograph cancel their frame's drift, so the picture stays whole (window effect)
+        if (t.photo) t.photo.style.translate = `${(-dx).toFixed(2)}px ${(-dy).toFixed(2)}px`;
         const goX = t === active ? t.tpx : 0, goY = t === active ? t.tpy : 0;
         t.px = lerp(t.px, goX, 0.1);
         t.py = lerp(t.py, goY, 0.1);
@@ -76,6 +81,7 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
         for (const t of tiles) {
           t.px = t.py = 0;
           t.el.style.translate = "";
+          if (t.photo) t.photo.style.translate = "";
           if (t.inner) t.inner.style.translate = "";
         }
       }
@@ -123,6 +129,7 @@ function useGalleryPointer(ref: React.RefObject<HTMLDivElement | null>) {
       for (const t of tiles) {
         t.el.style.translate = "";
         t.el.classList.remove("is-related");
+        if (t.photo) t.photo.style.translate = "";
         if (t.inner) t.inner.style.translate = "";
       }
     };
