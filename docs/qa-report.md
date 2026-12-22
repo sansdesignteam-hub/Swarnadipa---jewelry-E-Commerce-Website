@@ -102,3 +102,4 @@ Reduced motion: no Lenis, no pin, no reveals, videos never load, all content vis
 - **Fixed:** see T8.
 - **Deviations:** the gap list above, the tighter earrings crop (V04 poster), and the hero clip being desktop only.
 - **Not verified / open:** real iOS Safari and Android Chrome (required before handoff), public access to the preview link, the G1 vs client decision, V02/V08 videos, the leaf necklace upscale, and the newsletter backend (it currently opens an email and never shows a fake success).
+| 31 | Major | Ring story step 3 | all | M1 | Sans: cut-out flight read as ambiguous. Replaced with a Magnific (Kling 2.5) ring-to-hand transition, 81 frames scrubbed by scroll; stage grows to fill the panel and ends on the worn photo. Checked 1440/768/390 + reduced motion, no errors, no overflow. | ring-to-hand-desktop.mp4, ring-to-hand-mobile.mp4 | Fixed |

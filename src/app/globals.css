@@ -2641,19 +2641,6 @@ h1, h2, h3 {
   object-fit: cover;
   object-position: 50% 50%;
 }
-.rstory__flyer {
-  display: none;
-}
-.rstory--live .rstory__flyer {
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: auto;
-  z-index: 2;
-  pointer-events: none;
-  will-change: transform;
-}
 
 /* live (JS + motion allowed): a sticky stage the page scrolls through */
 .rstory--live {
@@ -2728,9 +2715,15 @@ h1, h2, h3 {
 .rstory--live .rstory__ring {
   position: absolute;
   inset: 0;
-  /* frame edges melt into the panel colour (V6) */
+  /* frame edges melt into the panel colour (V6); the mask grows past the corners in step 3 */
   -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
   mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  -webkit-mask-size: var(--rs-mask, 100%) var(--rs-mask, 100%);
+  mask-size: var(--rs-mask, 100%) var(--rs-mask, 100%);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .rstory--live .rstory__lines {
   display: block;
@@ -2766,9 +2759,7 @@ h1, h2, h3 {
   margin-left: 10px;
 }
 .rstory--live .rstory__photo {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
+  display: none;
 }
 
 @media (max-width: 1023px) {

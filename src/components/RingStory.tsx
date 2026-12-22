@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { RING_FRAMES } from "@/lib/frames";
+import { RING_FRAMES, WEAR_FRAMES } from "@/lib/frames";
 import { useStage } from "./StageContext";
 
 /*
@@ -12,20 +12,12 @@ import { useStage } from "./StageContext";
  * the section holds a sticky stage while the page scrolls through it.
  *   step 1  the ring turns a full 360° with the scroll (turntable frame sequence on a canvas)
  *   step 2  it rests on the front view and two callout lines draw to the halo and the band
- *   step 3  the worn photograph opens from the centre over the ring
+ *   step 3  a filmed transition (Magnific) plays with the scroll: the ring lifts, turns upright and a hand
+ *           slides into it, ending on the worn photograph while the stage grows to fill the panel
  * The headline rolls between steps and the dots track the step.
  * Copy uses only claims already on the site (handcrafted by artisans, certified diamonds, 18K solid gold).
  * Without JavaScript or with reduced motion the three steps are simply stacked, all visible.
  */
-
-// Cut-out of the front turntable frame (halo-twist-ring-cut.webp, 378 × 336) inside the 800 px frame,
-// and where its halo sits, as fractions. Measured from the images.
-const CUT = { x: 234 / 800, y: 220 / 800, w: 378 / 800, ratio: 336 / 378, halo: { x: 126 / 378, y: 260 / 336, d: 120 / 378 } };
-// Worn photograph (halo-twist-worn.jpg, 1200 × 1500): halo centre and diameter as fractions of the width/height.
-const WORN = { w: 1200, h: 1500, halo: { x: 618 / 1200, y: 762 / 1500, d: 80 / 1200 } };
-
-// Landing pose on the finger: the photographed ring sits a little smaller and turned with the hand.
-const LAND = { scale: 0.74, rotate: 16 };
 
 const STEPS = [
   { no: "01", title: "Handcrafted by artisans.", text: "Every curve of the twist band is shaped by hand, blending elegance with sophistication." },
@@ -50,33 +42,42 @@ export function RingStory() {
     const ctx2d = cv.getContext("2d")!;
     cv.width = width;
     cv.height = height;
-    const imgs: HTMLImageElement[] = [];
-    let shown = -1;
-    const draw = (i: number) => {
-      const f = ((Math.round(i) % count) + count) % count;
-      if (f === shown) return;
-      const im = imgs[f];
+    const turn: HTMLImageElement[] = [];
+    const wear: HTMLImageElement[] = [];
+    let shown = "";
+    // phase 0: turntable frames, phase 1: ring-to-hand frames
+    const state = { frame: 0, wear: 0, phase: 0 };
+    const draw = () => {
+      const set = state.phase ? wear : turn;
+      const n = state.phase ? WEAR_FRAMES.count : count;
+      const f = state.phase ? Math.min(n - 1, Math.max(0, Math.round(state.wear))) : ((Math.round(state.frame) % n) + n) % n;
+      const key = `${state.phase}:${f}`;
+      if (key === shown) return;
+      const im = set[f];
       if (im?.complete && im.naturalWidth) {
         ctx2d.drawImage(im, 0, 0, width, height);
-        shown = f;
+        shown = key;
       }
     };
-    const state = { frame: 0 };
-    const load = () => {
-      if (imgs.length) return;
-      for (let i = 0; i < count; i++) {
+    const fill = (list: HTMLImageElement[], n: number, src: (i: number) => string, phase: number) => {
+      for (let i = 0; i < n; i++) {
         const im = new window.Image();
         im.decoding = "async";
-        im.src = path(i);
+        im.src = src(i);
         im.onload = () => {
-          if (i === Math.round(state.frame) % count) {
-            shown = -1;
-            draw(state.frame);
+          if (state.phase === phase) {
+            shown = "";
+            draw();
           }
-          if (i === 0) sec.classList.add("is-ready");
+          if (phase === 0 && i === 0) sec.classList.add("is-ready");
         };
-        imgs[i] = im;
+        list[i] = im;
       }
+    };
+    const load = () => {
+      if (turn.length) return;
+      fill(turn, count, path, 0);
+      fill(wear, WEAR_FRAMES.count, WEAR_FRAMES.path, 1);
     };
     const io = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: "800px 0px" });
     io.observe(sec);
@@ -89,7 +90,6 @@ export function RingStory() {
     const photo = sec.querySelector<HTMLElement>("[data-rstory-photo]");
     const ring = sec.querySelector<HTMLElement>("[data-rstory-ring]");
     const visual = sec.querySelector<HTMLElement>(".rstory__visual");
-    const flyer = sec.querySelector<HTMLElement>("[data-rstory-flyer]");
     const cleanups: (() => void)[] = [];
     let active = -1;
     const setStep = (n: number) => {
@@ -126,7 +126,7 @@ export function RingStory() {
         },
       });
       // 1 — full turn, ending exactly on the front view
-      tl.to(state, { frame: count, duration: 0.32, ease: "power1.inOut", onUpdate: () => draw(state.frame) }, 0);
+      tl.to(state, { frame: count, duration: 0.32, ease: "power1.inOut", onUpdate: draw }, 0);
       roll(steps[0], steps[1], 0.3, tl);
       // 2 — callouts draw to the halo and the band
       tl.set(lines, { opacity: 1 }, 0.379)
@@ -135,46 +135,30 @@ export function RingStory() {
         .to(notes, { opacity: 0, duration: 0.04 }, 0.6)
         .to(lines, { strokeDashoffset: (i, el: SVGPathElement) => -el.getTotalLength(), duration: 0.06 }, 0.6);
       roll(steps[1], steps[2], 0.61, tl);
-      // 3 — the ring lifts off the page, flies in an arc and lands on the finger in the worn photograph,
-      //     which opens around the landing point; the flyer then hands over to the photo's own ring.
-      const geo = () => {
+      // 3 — the filmed ring-to-hand transition scrubs with the scroll; the stage grows from the ring square
+      //     to fill the whole panel and its soft edge opens out, so it ends on the full worn photograph.
+      const cover = () => {
         const vis = (visual as HTMLElement).getBoundingClientRect();
         const rb = (ring as HTMLElement).getBoundingClientRect();
-        // start: the cut-out sits exactly where the ring is drawn in the front frame
-        const sx = rb.left - vis.left + rb.width * CUT.x, sy = rb.top - vis.top + rb.height * CUT.y, sw = rb.width * CUT.w;
-        // target: the halo on the finger, through object-fit: cover (centred)
-        const k = Math.max(vis.width / WORN.w, vis.height / WORN.h);
-        const ox = (vis.width - WORN.w * k) / 2, oy = (vis.height - WORN.h * k) / 2;
-        const hx = ox + WORN.halo.x * WORN.w * k, hy = oy + WORN.halo.y * WORN.h * k;
-        // the cut-out is scaled and turned around its own halo, so only the halo point has to meet
-        const tw = ((WORN.halo.d * WORN.w * k) / CUT.halo.d) * LAND.scale;
-        const tx = hx - CUT.halo.x * sw, ty = hy - CUT.halo.y * sw * CUT.ratio;
-        return { sx, sy, sw, tx, ty, ts: tw / sw, hx: (hx / vis.width) * 100, hy: (hy / vis.height) * 100, vh: vis.height };
+        const side = rb.width / ((gsap.getProperty(ring, "scale") as number) || 1);
+        return (Math.max(vis.width, vis.height) / side) * 1.01;
       };
-      let g = geo();
-      const fit = () => {
-        g = geo();
-        gsap.set(flyer, { width: g.sw });
-      };
-      fit();
-      ScrollTrigger.addEventListener("refreshInit", fit);
-      gsap.set(flyer, { x: () => g.sx, y: () => g.sy, opacity: 0, transformOrigin: `${CUT.halo.x * 100}% ${CUT.halo.y * 100}%` });
+      const mask = { v: 100 };
       tl.set(lines, { opacity: 0 }, 0.635)
-        .set(flyer, { opacity: 1 }, 0.64)
-        .set(ring, { opacity: 0 }, 0.641)
-        .to(flyer, {
-          keyframes: [
-            { x: () => g.sx + (g.tx - g.sx) * 0.35, y: () => Math.min(g.sy, g.ty) - g.vh * 0.18, rotation: -14, scale: () => 1 + (g.ts - 1) * 0.25, filter: "drop-shadow(0px 26px 22px rgba(0,0,0,0.22))", ease: "sine.out" },
-            { x: () => g.tx, y: () => g.ty, rotation: LAND.rotate, scale: () => g.ts * 1.06, filter: "drop-shadow(0px 4px 4px rgba(0,0,0,0.18))", ease: "sine.inOut" },
-          ],
-          duration: 0.22,
-        }, 0.645)
-        .fromTo(photo, { clipPath: () => `circle(0% at ${g.hx}% ${g.hy}%)` }, { clipPath: () => `circle(150% at ${g.hx}% ${g.hy}%)`, duration: 0.2, ease: "power2.in" }, 0.69)
-        // settle: the band tips over the finger (flattens a little) as it seats
-        .to(flyer, { scaleX: () => g.ts, scaleY: () => g.ts * 0.82, duration: 0.03, ease: "power2.out" }, 0.865)
-        .to(flyer, { opacity: 0, duration: 0.06, ease: "sine.inOut" }, 0.875)
-        .to({}, { duration: 0.08 }); // short hold on the final frame before the stage releases
-      cleanups.push(() => ScrollTrigger.removeEventListener("refreshInit", fit));
+        .set(notes, { opacity: 0 }, 0.635)
+        .set(state, { phase: 1, onComplete: draw }, 0.645)
+        .to(state, { wear: WEAR_FRAMES.count - 1, duration: 0.29, ease: "none", onUpdate: draw }, 0.645)
+        .to(ring, { scale: cover, duration: 0.2, ease: "power2.inOut" }, 0.7)
+        .fromTo(mask, { v: 100 }, { v: 340, duration: 0.16, ease: "power2.in", onUpdate: () => (ring as HTMLElement).style.setProperty("--rs-mask", `${mask.v}%`) }, 0.72)
+        .to({}, { duration: 0.06 }); // short hold on the final frame before the stage releases
+      // phase flips back when scrubbing up past the start of step 3
+      ScrollTrigger.create({
+        trigger: sec, start: "top top", end: "bottom bottom",
+        onUpdate: (self) => {
+          const ph = self.progress >= 0.645 ? 1 : 0;
+          if (ph !== state.phase) { state.phase = ph; draw(); }
+        },
+      });
     }, sec);
     setStep(0);
 
@@ -246,8 +230,6 @@ export function RingStory() {
           <div className="rstory__photo" data-rstory-photo>
             <Image src="/images/products/halo-twist-worn.jpg" alt="Hand wearing the rose gold twist ring with a diamond halo" fill sizes="(min-width:1024px) 62vw, 100vw" />
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="rstory__flyer" data-rstory-flyer src="/images/products/halo-twist-ring-cut.webp" alt="" aria-hidden="true" width={378} height={336} />
         </div>
       </div>
     </section>
