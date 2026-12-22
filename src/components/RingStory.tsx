@@ -87,7 +87,6 @@ export function RingStory() {
     const dots = [...sec.querySelectorAll<HTMLElement>("[data-dot]")];
     const lines = [...sec.querySelectorAll<SVGPathElement>("[data-callout-line]")];
     const notes = [...sec.querySelectorAll<HTMLElement>("[data-callout]")];
-    const photo = sec.querySelector<HTMLElement>("[data-rstory-photo]");
     const ring = sec.querySelector<HTMLElement>("[data-rstory-ring]");
     const visual = sec.querySelector<HTMLElement>(".rstory__visual");
     const cleanups: (() => void)[] = [];
