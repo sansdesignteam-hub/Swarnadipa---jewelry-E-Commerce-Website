@@ -94,7 +94,7 @@ Touch pass (390, 768, 844×390): mobile menu opens, fits the screen, locks page 
 Reduced motion: no Lenis, no pin, no reveals, videos never load, all content visible.
 
 ## T6 — QA note
-- **Where to see it:** https://swarnadipa-sans-brothers.vercel.app (branch `preview`; Vercel Authentication must be turned off by Sans before it opens publicly). The same link is used for every update; production is unchanged until merge.
+- **Where to see it:** https://swarnadipa-sans-brothers.vercel.app (branch `preview`; Vercel Authentication must be turned off by Sans before it opens publicly). The same link is used for every update. Note: `preview` is currently the repo's only branch, so Vercel builds it as the production deployment; a separate `main` production branch is not set up yet.
 - **Verified:** full-page renders at 13 widths incl. tablet and phone landscape, a touch-function pass, with no horizontal overflow and no console errors. A Figma diff at 1440 was run per section (wordmark, hero, special, gallery, seasonal, footer). Motion was checked frame by frame: pin start, mid and release, selector switching, and video play/pause states. Also checked: reduced motion, keyboard, Lighthouse.
 - **Fixed:** see T8.
 - **Deviations:** the gap list above, the tighter earrings crop (V04 poster), and the hero clip being desktop only.
