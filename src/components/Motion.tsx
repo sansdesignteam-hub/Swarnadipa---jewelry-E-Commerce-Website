@@ -196,17 +196,42 @@ export function Motion() {
           reg(promo.closest(".special__stage")!, tl);
         }
 
-        // ── 06 floating editorial gallery: individual masks, then layered parallax
+        // ── 06 floating editorial gallery
+        //    The crops of each product photo first read as one whole picture, then the picture breaks into
+        //    its tiles as the gallery scrolls in (desktop: the whole photo behind the tiles fades and shrinks
+        //    away; small screens: the cuts between the strip's tiles open up). Then layered parallax.
         const tiles = gsap.utils.toArray<HTMLElement>("[data-gtile]");
-        if (tiles.length) {
+        const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+        if (tiles.length && gallery) {
           const order = [...tiles].sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft);
           order.forEach((t, i) => {
+            const label = t.querySelectorAll(".gtile__label > span > span, .gtile__label svg");
+            if (t.querySelector(".gtile__crop")) {
+              // photo crops are already "there" in the whole picture: only their labels arrive
+              if (label.length) reg(t, gsap.from(label, { yPercent: 60, opacity: 0, duration: T.base, stagger: 0.08, ease: E.out, scrollTrigger: st(t, "top 70%") }));
+              return;
+            }
             const inner = t.querySelector("[data-gtile-inner]");
             const tl = gsap.timeline({ scrollTrigger: st(t, "top 92%"), delay: (i % 3) * 0.08 });
             tl.from(t, { clipPath: i % 2 ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)", duration: T.slow, ease: E.strong, clearProps: "clipPath" }, 0);
             if (inner) tl.from(inner, { scale: 1.2, duration: 1.6, ease: E.out, clearProps: "scale" }, 0);
+            if (label.length) tl.from(label, { yPercent: 60, opacity: 0, duration: T.base, stagger: 0.08, ease: E.out }, 0.5);
             reg(t, tl);
           });
+          if (desktop) {
+            gallery.querySelectorAll<HTMLElement>("[data-whole]").forEach((w) => {
+              gsap.fromTo(w, { "--intro": 1 }, {
+                "--intro": 0, ease: "none",
+                scrollTrigger: { trigger: w, start: "top 45%", end: "top -20%", scrub: 0.8 },
+              });
+            });
+          } else {
+            const gap = getComputedStyle(gallery).getPropertyValue("--gap").trim() || "8px";
+            gsap.fromTo(gallery, { "--gap": "0px" }, {
+              "--gap": gap, ease: "none",
+              scrollTrigger: { trigger: gallery, start: "top 80%", end: "top 25%", scrub: 0.6 },
+            });
+          }
           const k = desktop ? 1 : 0.35;
           tiles.forEach((t) => {
             const sp = Number(t.dataset.speed || 0) * k;
